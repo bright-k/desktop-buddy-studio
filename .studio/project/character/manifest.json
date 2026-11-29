@@ -1,0 +1,367 @@
+{
+  "anchor": {
+    "x": 0.5,
+    "y": 1
+  },
+  "animations": {
+    "attack-fast": {
+      "fps": 30,
+      "frames": [],
+      "loop": true,
+      "resource": "resource-4",
+      "scalePercent": 150,
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "attack-slow": {
+      "fps": 20,
+      "frames": [],
+      "loop": true,
+      "resource": "resource-2",
+      "scalePercent": 150,
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "backspace": {
+      "fps": 12,
+      "frames": [],
+      "loop": false,
+      "resource": "resource-15",
+      "scalePercent": 120,
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "chalkak": {
+      "fps": 12,
+      "frames": [],
+      "loop": false,
+      "resource": "resource-7",
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "click": {
+      "fps": 12,
+      "frames": [],
+      "loop": false,
+      "resource": "resource-10",
+      "scalePercent": 150,
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "drag": {
+      "fps": 12,
+      "frames": [],
+      "loop": true,
+      "resource": "resource-11",
+      "scalePercent": 145,
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "eieio": {
+      "fps": 12,
+      "frames": [],
+      "loop": false,
+      "resource": "resource-6",
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "enter1": {
+      "fps": 12,
+      "frames": [],
+      "loop": false,
+      "resource": "resource-12",
+      "scalePercent": 150,
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "enter2": {
+      "fps": 12,
+      "frames": [],
+      "loop": false,
+      "resource": "resource-13",
+      "scalePercent": 195,
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "enter3": {
+      "fps": 12,
+      "frames": [],
+      "loop": false,
+      "resource": "resource-14",
+      "scalePercent": 150,
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "esc": {
+      "fps": 12,
+      "frames": [],
+      "loop": false,
+      "resource": "resource-8",
+      "scalePercent": 150,
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "hehe": {
+      "fps": 12,
+      "frames": [],
+      "loop": false,
+      "resource": "resource-5",
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "idle-resource-1": {
+      "fps": 12,
+      "frames": [],
+      "loop": true,
+      "resource": "resource-1",
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "idle-resource-19": {
+      "fps": 12,
+      "frames": [],
+      "loop": true,
+      "resource": "resource-19",
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "idle-resource-20": {
+      "fps": 12,
+      "frames": [],
+      "loop": true,
+      "resource": "resource-20",
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "long-attack": {
+      "fps": 12,
+      "frames": [],
+      "loop": false,
+      "resource": "resource-21",
+      "scalePercent": 180,
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "music": {
+      "fps": 12,
+      "frames": [],
+      "loop": false,
+      "resource": "resource-22",
+      "scalePercent": 125,
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "rest": {
+      "fps": 12,
+      "frames": [],
+      "loop": true,
+      "resource": "resource-16",
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "run": {
+      "fps": 12,
+      "frames": [],
+      "loop": true,
+      "resource": "resource-9",
+      "scalePercent": 120,
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "scroll": {
+      "fps": 12,
+      "frames": [],
+      "loop": false,
+      "resource": "resource-17",
+      "scalePercent": 115,
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "sensei": {
+      "fps": 12,
+      "frames": [],
+      "loop": false,
+      "resource": "resource-18",
+      "scalePercent": 150,
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "win": {
+      "fps": 12,
+      "frames": [],
+      "loop": false,
+      "resource": "resource-23",
+      "scalePercent": 140,
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "wooweg": {
+      "fps": 12,
+      "frames": [],
+      "loop": false,
+      "resource": "resource-3",
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "work": {
+      "fps": 12,
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29
+      ],
+      "loop": true,
+      "resource": "resource-19",
+      "scalePercent": 115,
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "work2": {
+      "fps": 12,
+      "frames": [],
+      "loop": true,
+      "resource": "resource-20",
+      "scalePercent": 115,
+      "useSourceTiming": true,
+      "regions": []
+    }
+  },
+  "defaultAnimation": "idle-resource-1",
+  "id": "character",
+  "license": "LICENSE.txt",
+  "name": "먼작버 하치와레",
+  "resources": {
+    "resource-1": {
+      "image": "resources/6bc455798c4d17bfeeed33053dd2a553afa48e9b05d6000f4f4c95e7f8a80583.gif"
+    },
+    "resource-10": {
+      "image": "resources/8d88e4ff7592753924e750ab73d58624f870214da60fd08892027541c7ca1690.gif",
+      "name": "click"
+    },
+    "resource-11": {
+      "image": "resources/7b975e1853660574f62828a8e18fc0ca5cd40e2a6dbf9d76325c839d37daa4ce.gif",
+      "name": "drag"
+    },
+    "resource-12": {
+      "image": "resources/61b20313b125a2c6ed9bc05070c83024d149cc7f4a895268fd6e37f18c063eb8.gif",
+      "name": "enter1"
+    },
+    "resource-13": {
+      "image": "resources/6b96631ea15601158db833ebbda476d5405bbf672e8799a2be0bcae9c754a3da.gif",
+      "name": "enter2"
+    },
+    "resource-14": {
+      "image": "resources/f6d9d37930f53a492b11969101c7156d40b6fbafdec9298f022dc23e10c8851d.gif",
+      "name": "enter3"
+    },
+    "resource-15": {
+      "image": "resources/d24662e6a38892fbc10a6120fb7ceab395a3534bdc0dc58926b37caafad52bb5.gif",
+      "name": "backspace"
+    },
+    "resource-16": {
+      "image": "resources/710b4563fdb043bd1f54be2555438cc2d62d00e2d0e81e7da2d4699077b9a0e5.gif",
+      "name": "휴"
+    },
+    "resource-17": {
+      "image": "resources/07383422087e57cf7d0f185c7d865a7d0e0164fec501190a8d4140d679f0c1c5.gif",
+      "name": "scroll"
+    },
+    "resource-18": {
+      "image": "resources/37131d4bb6cacc42be6a61421625addf9155ce731309106b159094c9bc201805.gif",
+      "name": "랏코1"
+    },
+    "resource-19": {
+      "image": "resources/117d08ab1c384319e4b65156b2ec9249d901fe0dec011ca1dd9994bbdd81de19.gif",
+      "name": "work"
+    },
+    "resource-2": {
+      "image": "resources/b108ae0e28416d3e612e44ebdc8cc207e803a49734aa5e51bc999027080f0f12.gif"
+    },
+    "resource-20": {
+      "image": "resources/86d97b0b5f44d16a8b06d2ded78f7311ec35d92e630043eb24abfd0b78539d80.gif",
+      "name": "work2"
+    },
+    "resource-21": {
+      "image": "resources/7e923ee5141aef0ce6de3751d5aee70bfa7d95d11db5ff947a8033267ea01901.gif",
+      "name": "될대로되라"
+    },
+    "resource-22": {
+      "image": "resources/6943f535360413a0db0d4cbc35f71f836aad729c82fb9fcf915673950637e90f.gif"
+    },
+    "resource-23": {
+      "image": "resources/202248fbef4e470fb38bc7519c87cdd76bb36bbdd4ad890519ba0a64ba98d716.gif",
+      "name": "win"
+    },
+    "resource-3": {
+      "image": "resources/f12b68997446fd74d98dcaec25d0e93fa6a488db072d1816e337d6a471eb707d.gif",
+      "name": "우웩"
+    },
+    "resource-4": {
+      "image": "resources/bebcf6efc360ced8f8953d569c881ee4ce8051eff27325fa55bf5a91d54c1873.gif"
+    },
+    "resource-5": {
+      "image": "resources/3cba7b654429be887f4bc02058481928c37c434f167e8abc1755b61f9ff9383f.gif",
+      "name": "히히"
+    },
+    "resource-6": {
+      "image": "resources/0ab365b81c49246c7cfab484fa17763b2e91a168d684dcb3e0dd49e183eca2d5.gif",
+      "name": "에이에이오"
+    },
+    "resource-7": {
+      "image": "resources/4987e5112ee7e91480cb6a5439c1cf17a555e9e3e2701d21d27cda05c9e0c962.gif",
+      "name": "찰칵"
+    },
+    "resource-8": {
+      "image": "resources/1e29a9e91ba192ab1d13764e978968fc51781090a0599060e833c82ae0b74bf9.gif",
+      "name": "esc"
+    },
+    "resource-9": {
+      "image": "resources/4d974f13554acbc65abac9133d55298d25c7a42fc6db87bf195884b19a61eb75.gif",
+      "name": "run"
+    }
+  },
+  "schemaVersion": 1,
+  "sheet": {
+    "frameCount": 1,
+    "frameHeight": 256,
+    "frameWidth": 256,
+    "height": 256,
+    "width": 256
+  },
+  "sounds": {
+    "sound-1": {
+      "audio": "resources/9be835594795faa984bc308471cbd85b33cf32fe1ea6c4a5755c62ab07ff9ef2.wav",
+      "name": "혼잣말"
+    },
+    "sound-2": {
+      "audio": "resources/e53e634c75ce8dc754ad0ab0686342e690137cd2e6084423dd7bfdf261b1b6ea.wav"
+    }
+  }
+}

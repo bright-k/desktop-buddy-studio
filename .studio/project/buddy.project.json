@@ -1,0 +1,518 @@
+{
+  "bindings": [
+    {
+      "effect": {
+        "animation": "attack-slow",
+        "type": "sustainAnimation"
+      },
+      "followCursor": true,
+      "id": "typing-slow",
+      "trigger": {
+        "maxKps": 5,
+        "minKps": 0.5,
+        "type": "typingRate"
+      }
+    },
+    {
+      "effect": {
+        "animation": "attack-fast",
+        "type": "sustainAnimation"
+      },
+      "followCursor": true,
+      "id": "typing-fast",
+      "trigger": {
+        "minKps": 5,
+        "type": "typingRate"
+      }
+    },
+    {
+      "effect": {
+        "animation": "wooweg",
+        "cooldownMs": 0,
+        "priority": 70,
+        "retrigger": "ignore",
+        "stopOnRelease": false,
+        "type": "playAnimation"
+      },
+      "followCursor": true,
+      "id": "keyword-weg",
+      "trigger": {
+        "alternatives": [
+          {
+            "keyword": "우엑",
+            "layout": "ko-KR-2set"
+          },
+          {
+            "keyword": "토",
+            "layout": "ko-KR-2set"
+          },
+          {
+            "keyword": "오바이트",
+            "layout": "ko-KR-2set"
+          }
+        ],
+        "keyword": "웩",
+        "layout": "ko-KR-2set",
+        "timeoutMs": 2000,
+        "type": "keySequence"
+      }
+    },
+    {
+      "effect": {
+        "animation": "hehe",
+        "cooldownMs": 0,
+        "priority": 70,
+        "retrigger": "ignore",
+        "stopOnRelease": false,
+        "type": "playAnimation"
+      },
+      "followCursor": true,
+      "id": "keyword-hehe",
+      "trigger": {
+        "alternatives": [
+          {
+            "keyword": "헤헤",
+            "layout": "ko-KR-2set"
+          },
+          {
+            "keyword": "zz",
+            "layout": "en-US-qwerty"
+          },
+          {
+            "keyword": "gg",
+            "layout": "en-US-qwerty"
+          }
+        ],
+        "keyword": "히히",
+        "layout": "ko-KR-2set",
+        "timeoutMs": 2000,
+        "type": "keySequence"
+      }
+    },
+    {
+      "effect": {
+        "animation": "eieio",
+        "cooldownMs": 0,
+        "priority": 70,
+        "retrigger": "ignore",
+        "stopOnRelease": false,
+        "type": "playAnimation"
+      },
+      "followCursor": true,
+      "id": "keyword-fighting",
+      "trigger": {
+        "alternatives": [
+          {
+            "keyword": "화이팅",
+            "layout": "ko-KR-2set"
+          },
+          {
+            "keyword": "에이에이오",
+            "layout": "ko-KR-2set"
+          }
+        ],
+        "keyword": "파이팅",
+        "layout": "ko-KR-2set",
+        "timeoutMs": 2000,
+        "type": "keySequence"
+      }
+    },
+    {
+      "effect": {
+        "animation": "chalkak",
+        "cooldownMs": 0,
+        "priority": 70,
+        "retrigger": "ignore",
+        "stopOnRelease": false,
+        "type": "playAnimation"
+      },
+      "followCursor": true,
+      "id": "keyword-chalkak",
+      "trigger": {
+        "alternatives": [
+          {
+            "keyword": "사진",
+            "layout": "ko-KR-2set"
+          },
+          {
+            "keyword": "카메라",
+            "layout": "ko-KR-2set"
+          }
+        ],
+        "keyword": "찰칵",
+        "layout": "ko-KR-2set",
+        "timeoutMs": 2000,
+        "type": "keySequence"
+      }
+    },
+    {
+      "effect": {
+        "animation": "esc",
+        "cooldownMs": 0,
+        "priority": 50,
+        "retrigger": "ignore",
+        "stopOnRelease": false,
+        "type": "playAnimation"
+      },
+      "followCursor": true,
+      "id": "key-esc",
+      "trigger": {
+        "code": "Escape",
+        "modifiers": [],
+        "repeat": false,
+        "type": "keyDown"
+      }
+    },
+    {
+      "effect": {
+        "animation": "click",
+        "cooldownMs": 0,
+        "priority": 50,
+        "retrigger": "ignore",
+        "stopOnRelease": false,
+        "type": "playAnimation"
+      },
+      "followCursor": true,
+      "id": "mouse-click",
+      "trigger": {
+        "inputs": [
+          {
+            "button": "primary",
+            "type": "mouseDown"
+          },
+          {
+            "button": "secondary",
+            "type": "mouseDown"
+          }
+        ],
+        "type": "mouseInput"
+      }
+    },
+    {
+      "effect": {
+        "animation": "drag",
+        "type": "sustainAnimation"
+      },
+      "followCursor": true,
+      "id": "drag",
+      "trigger": {
+        "type": "drag"
+      }
+    },
+    {
+      "effect": {
+        "animation": "enter1",
+        "cooldownMs": 0,
+        "priority": 50,
+        "retrigger": "ignore",
+        "stopOnRelease": false,
+        "type": "playAnimation",
+        "variation": {
+          "alternatives": [
+            "enter2",
+            "enter3"
+          ],
+          "mode": "weighted",
+          "weights": [
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "followCursor": true,
+      "id": "key-enter",
+      "trigger": {
+        "code": "Enter",
+        "modifiers": [],
+        "repeat": false,
+        "type": "keyDown"
+      }
+    },
+    {
+      "effect": {
+        "animation": "backspace",
+        "cooldownMs": 0,
+        "priority": 50,
+        "retrigger": "ignore",
+        "stopOnRelease": false,
+        "type": "playAnimation"
+      },
+      "followCursor": true,
+      "id": "key-backspace",
+      "trigger": {
+        "alternatives": [
+          {
+            "code": "KeyZ",
+            "modifiers": [
+              "meta"
+            ]
+          },
+          {
+            "code": "KeyZ",
+            "modifiers": [
+              "control"
+            ]
+          }
+        ],
+        "code": "Backspace",
+        "modifiers": [],
+        "repeat": false,
+        "type": "keyDown"
+      }
+    },
+    {
+      "effect": {
+        "animation": "scroll",
+        "cooldownMs": 0,
+        "priority": 50,
+        "retrigger": "ignore",
+        "stopOnRelease": false,
+        "type": "playAnimation"
+      },
+      "followCursor": true,
+      "id": "mouse-scroll",
+      "trigger": {
+        "inputs": [
+          {
+            "direction": "up",
+            "type": "wheel"
+          },
+          {
+            "direction": "down",
+            "type": "wheel"
+          },
+          {
+            "direction": "left",
+            "type": "wheel"
+          },
+          {
+            "direction": "right",
+            "type": "wheel"
+          }
+        ],
+        "type": "mouseInput"
+      }
+    },
+    {
+      "effect": {
+        "animation": "sensei",
+        "cooldownMs": 0,
+        "priority": 50,
+        "retrigger": "ignore",
+        "stopOnRelease": false,
+        "type": "playAnimation"
+      },
+      "followCursor": true,
+      "id": "keyword-sensei",
+      "trigger": {
+        "alternatives": [
+          {
+            "keyword": "센세",
+            "layout": "ko-KR-2set"
+          },
+          {
+            "keyword": "sensei",
+            "layout": "en-US-qwerty"
+          }
+        ],
+        "keyword": "선생",
+        "layout": "ko-KR-2set",
+        "timeoutMs": 2000,
+        "type": "keySequence"
+      }
+    },
+    {
+      "effect": {
+        "animation": "long-attack",
+        "cooldownMs": 0,
+        "priority": 75,
+        "retrigger": "ignore",
+        "stopOnRelease": false,
+        "type": "playAnimation"
+      },
+      "followCursor": true,
+      "id": "keyword-anything-do",
+      "trigger": {
+        "alternatives": [
+          {
+            "keyword": "어떻게든되어라",
+            "layout": "ko-KR-2set"
+          }
+        ],
+        "keyword": "난토카나레",
+        "layout": "ko-KR-2set",
+        "timeoutMs": 5000,
+        "type": "keySequence"
+      }
+    },
+    {
+      "effect": {
+        "animation": "music",
+        "cooldownMs": 0,
+        "interruption": "finish",
+        "priority": 90,
+        "retrigger": "ignore",
+        "stopOnRelease": false,
+        "type": "playAnimation"
+      },
+      "followCursor": false,
+      "id": "keyword-music",
+      "sound": {
+        "resource": "sound-1",
+        "volume": 0.7
+      },
+      "trigger": {
+        "alternatives": [
+          {
+            "keyword": "혼잣말",
+            "layout": "ko-KR-2set"
+          }
+        ],
+        "keyword": "노래",
+        "layout": "ko-KR-2set",
+        "timeoutMs": 2000,
+        "type": "keySequence"
+      }
+    },
+    {
+      "effect": {
+        "animation": "wooweg",
+        "cooldownMs": 0,
+        "priority": 90,
+        "retrigger": "restart",
+        "stopOnRelease": false,
+        "type": "playAnimation"
+      },
+      "followCursor": true,
+      "id": "long-idle",
+      "trigger": {
+        "seconds": 90,
+        "type": "idleFor"
+      }
+    },
+    {
+      "effect": {
+        "animation": "win",
+        "cooldownMs": 0,
+        "priority": 90,
+        "retrigger": "restart",
+        "stopOnRelease": false,
+        "type": "playAnimation"
+      },
+      "followCursor": true,
+      "id": "timer-complete",
+      "sound": {
+        "resource": "sound-2",
+        "volume": 0.9
+      },
+      "trigger": {
+        "alternatives": [
+          "focus"
+        ],
+        "phase": "countdown",
+        "type": "timerCompleted"
+      }
+    }
+  ],
+  "build": {
+    "signing": {
+      "macos": "ad-hoc",
+      "windows": "none"
+    },
+    "targets": [
+      "windows-x64",
+      "macos-arm64"
+    ]
+  },
+  "character": "character/manifest.json",
+  "cursorFollow": {
+    "bands": [
+      {
+        "animation": "run",
+        "minDistanceDip": 0,
+        "speedDipPerSecond": 240
+      }
+    ],
+    "enabled": false,
+    "priority": 75,
+    "stopDistanceDip": 48
+  },
+  "defaults": {
+    "alwaysOnTop": true,
+    "displayHeightDip": 128,
+    "input": {
+      "keyboard": true,
+      "mouse": true
+    },
+    "movementEnabled": false,
+    "position": {
+      "anchor": "bottomRight",
+      "marginDip": 24,
+      "monitor": "primary"
+    },
+    "scale": 1,
+    "timing": {
+      "idleTimeoutMs": 1200,
+      "rateEvaluationMs": 50,
+      "rateStabilityMs": 200,
+      "rateWindowMs": 2000
+    }
+  },
+  "idle": {
+    "cursorEnabled": true,
+    "directions": {}
+  },
+  "idleGroups": [
+    {
+      "animation": "rest",
+      "cursorMode": "custom",
+      "id": "idle-group-1",
+      "states": [
+        "shortBreak",
+        "longBreak"
+      ]
+    },
+    {
+      "animation": "idle-resource-19",
+      "cursorMode": "custom",
+      "id": "idle-group-2",
+      "states": [
+        "focus"
+      ]
+    },
+    {
+      "animation": "idle-resource-20",
+      "cursorMode": "custom",
+      "id": "idle-group-3",
+      "states": [
+        "countdown"
+      ]
+    }
+  ],
+  "product": {
+    "icon": "assets/app-icon.png",
+    "identifier": "com.bright.k.desktop.buddy.hachiware.v1",
+    "name": "먼작버 하치와레",
+    "slug": "hachiware-buddy-v1",
+    "version": "1.0.0"
+  },
+  "projectId": "d5c82e91-2333-40d2-8343-8514e9ff28e5",
+  "schemaVersion": 1,
+  "timer": {
+    "countdownPresets": [
+      300,
+      900,
+      1800
+    ],
+    "countdownSeconds": 900,
+    "enabled": true,
+    "mode": "countdown",
+    "pomodoro": {
+      "focusMinutes": 25,
+      "longBreakMinutes": 15,
+      "rounds": 3,
+      "shortBreakMinutes": 5
+    }
+  }
+}
