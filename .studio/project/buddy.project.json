@@ -1,0 +1,466 @@
+{
+  "bindings": [
+    {
+      "effect": {
+        "animation": "drink-23",
+        "cooldownMs": 1800,
+        "priority": 50,
+        "retrigger": "ignore",
+        "stopOnRelease": false,
+        "type": "playAnimation",
+        "variation": {
+          "alternatives": [
+            "drink-09",
+            "drink-18"
+          ],
+          "mode": "weighted",
+          "weights": [
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "followCursor": true,
+      "id": "mouse-click",
+      "trigger": {
+        "inputs": [
+          {
+            "button": "primary",
+            "type": "mouseDown"
+          },
+          {
+            "button": "secondary",
+            "type": "mouseDown"
+          }
+        ],
+        "type": "mouseInput"
+      }
+    },
+    {
+      "effect": {
+        "animation": "drag-cape",
+        "type": "sustainAnimation"
+      },
+      "followCursor": true,
+      "id": "drag",
+      "trigger": {
+        "type": "drag"
+      }
+    },
+    {
+      "effect": {
+        "animation": "typing-taco",
+        "type": "sustainAnimation"
+      },
+      "followCursor": false,
+      "id": "typing-slow",
+      "trigger": {
+        "maxKps": 5,
+        "minKps": 0.5,
+        "type": "typingRate"
+      }
+    },
+    {
+      "effect": {
+        "animation": "typing-beer",
+        "type": "sustainAnimation"
+      },
+      "followCursor": false,
+      "id": "typing-fast",
+      "trigger": {
+        "minKps": 5,
+        "type": "typingRate"
+      }
+    },
+    {
+      "effect": {
+        "animation": "typing-kyaa",
+        "cooldownMs": 0,
+        "priority": 50,
+        "retrigger": "ignore",
+        "stopOnRelease": false,
+        "type": "playAnimation"
+      },
+      "followCursor": false,
+      "id": "typing-stopped",
+      "trigger": {
+        "minIntervalSeconds": 3,
+        "minKeys": 5,
+        "minTypingSeconds": 3,
+        "pauseMs": 1100,
+        "type": "typingStopped"
+      }
+    },
+    {
+      "effect": {
+        "animation": "drink-01",
+        "cooldownMs": 0,
+        "priority": 50,
+        "retrigger": "ignore",
+        "stopOnRelease": false,
+        "type": "playAnimation",
+        "variation": {
+          "alternatives": [
+            "drink-04",
+            "drink-24"
+          ],
+          "mode": "weighted",
+          "weights": [
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "followCursor": true,
+      "id": "key-enter",
+      "trigger": {
+        "code": "Enter",
+        "modifiers": [],
+        "repeat": false,
+        "type": "keyDown"
+      }
+    },
+    {
+      "effect": {
+        "animation": "esc-beach",
+        "cooldownMs": 0,
+        "priority": 50,
+        "retrigger": "ignore",
+        "stopOnRelease": false,
+        "type": "playAnimation",
+        "variation": {
+          "alternatives": [
+            "esc-peter",
+            "esc-halloween"
+          ],
+          "mode": "weighted",
+          "weights": [
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "followCursor": true,
+      "id": "key-esc",
+      "trigger": {
+        "code": "Escape",
+        "modifiers": [],
+        "repeat": false,
+        "type": "keyDown"
+      }
+    },
+    {
+      "effect": {
+        "animation": "backspace-picnic",
+        "cooldownMs": 0,
+        "priority": 50,
+        "retrigger": "ignore",
+        "stopOnRelease": false,
+        "type": "playAnimation",
+        "variation": {
+          "alternatives": [
+            "backspace-mermaid",
+            "backspace-shop"
+          ],
+          "mode": "weighted",
+          "weights": [
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "followCursor": true,
+      "id": "key-backspace",
+      "trigger": {
+        "code": "Backspace",
+        "modifiers": [],
+        "repeat": false,
+        "type": "keyDown"
+      }
+    },
+    {
+      "effect": {
+        "animation": "keyword-salute",
+        "cooldownMs": 0,
+        "priority": 70,
+        "retrigger": "ignore",
+        "stopOnRelease": false,
+        "type": "playAnimation"
+      },
+      "followCursor": true,
+      "id": "keyword-salute",
+      "trigger": {
+        "alternatives": [
+          {
+            "keyword": "옛썰",
+            "layout": "ko-KR-2set"
+          },
+          {
+            "keyword": "예썰",
+            "layout": "ko-KR-2set"
+          },
+          {
+            "keyword": "넵",
+            "layout": "ko-KR-2set"
+          }
+        ],
+        "keyword": "경례",
+        "layout": "ko-KR-2set",
+        "timeoutMs": 2000,
+        "type": "keySequence"
+      }
+    },
+    {
+      "effect": {
+        "animation": "keyword-toast",
+        "cooldownMs": 0,
+        "priority": 70,
+        "retrigger": "ignore",
+        "stopOnRelease": false,
+        "type": "playAnimation"
+      },
+      "followCursor": true,
+      "id": "keyword-toast",
+      "trigger": {
+        "keyword": "건배",
+        "layout": "ko-KR-2set",
+        "timeoutMs": 2000,
+        "type": "keySequence"
+      }
+    },
+    {
+      "effect": {
+        "animation": "backspace-fruit",
+        "cooldownMs": 0,
+        "priority": 50,
+        "retrigger": "ignore",
+        "stopOnRelease": false,
+        "type": "playAnimation",
+        "variation": {
+          "alternatives": [
+            "esc-autumn",
+            "esc-ice"
+          ],
+          "mode": "weighted",
+          "weights": [
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "followCursor": false,
+      "id": "hang-idle",
+      "trigger": {
+        "seconds": 90,
+        "type": "idleFor"
+      }
+    },
+    {
+      "effect": {
+        "animation": "kitchen-wash",
+        "cooldownMs": 0,
+        "priority": 45,
+        "retrigger": "ignore",
+        "stopOnRelease": false,
+        "type": "playAnimation"
+      },
+      "followCursor": true,
+      "id": "kitchen-wash",
+      "trigger": {
+        "alternatives": [
+          "focus"
+        ],
+        "phase": "countdown",
+        "type": "timerStarted"
+      }
+    },
+    {
+      "effect": {
+        "animation": "kitchen-taste",
+        "cooldownMs": 0,
+        "priority": 45,
+        "retrigger": "ignore",
+        "stopOnRelease": false,
+        "type": "playAnimation"
+      },
+      "followCursor": true,
+      "id": "kitchen-taste",
+      "sound": {
+        "resource": "ladle-chime",
+        "volume": 0.55
+      },
+      "trigger": {
+        "alternatives": [
+          "focus"
+        ],
+        "phase": "countdown",
+        "type": "timerCompleted"
+      }
+    },
+    {
+      "effect": {
+        "animation": "keyword-ice",
+        "cooldownMs": 3000,
+        "priority": 70,
+        "retrigger": "ignore",
+        "stopOnRelease": false,
+        "type": "playAnimation",
+        "variation": {
+          "alternatives": [
+            "keyword-bottle"
+          ],
+          "mode": "weighted",
+          "weights": [
+            1,
+            1
+          ]
+        }
+      },
+      "followCursor": true,
+      "id": "keyword-kyaa",
+      "sound": {
+        "resource": "voice-kyaa",
+        "volume": 0.5
+      },
+      "trigger": {
+        "alternatives": [
+          {
+            "keyword": "크아",
+            "layout": "ko-KR-2set"
+          },
+          {
+            "keyword": "캬",
+            "layout": "ko-KR-2set"
+          }
+        ],
+        "keyword": "크으",
+        "layout": "ko-KR-2set",
+        "timeoutMs": 2000,
+        "type": "keySequence"
+      }
+    },
+    {
+      "effect": {
+        "animation": "kitchen-break-end",
+        "cooldownMs": 0,
+        "priority": 45,
+        "retrigger": "ignore",
+        "stopOnRelease": false,
+        "type": "playAnimation"
+      },
+      "id": "kitchen-break-end",
+      "sound": {
+        "resource": "ladle-chime",
+        "volume": 0.55
+      },
+      "trigger": {
+        "alternatives": [
+          "longBreak"
+        ],
+        "phase": "shortBreak",
+        "type": "timerCompleted"
+      }
+    }
+  ],
+  "build": {
+    "signing": {
+      "macos": "ad-hoc",
+      "windows": "none"
+    },
+    "targets": [
+      "windows-x64",
+      "macos-arm64"
+    ]
+  },
+  "character": "character/manifest.json",
+  "cursorFollow": {
+    "bands": [
+      {
+        "animation": "morning-walk",
+        "minDistanceDip": 0,
+        "speedDipPerSecond": 66
+      },
+      {
+        "animation": "morning-walk",
+        "minDistanceDip": 200,
+        "speedDipPerSecond": 100
+      }
+    ],
+    "enabled": false,
+    "priority": 50,
+    "stopDistanceDip": 68
+  },
+  "defaults": {
+    "alwaysOnTop": true,
+    "displayHeightDip": 128,
+    "input": {
+      "keyboard": true,
+      "mouse": true
+    },
+    "movementEnabled": false,
+    "position": {
+      "anchor": "bottomRight",
+      "marginDip": 24,
+      "monitor": "primary"
+    },
+    "scale": 1,
+    "timing": {
+      "idleTimeoutMs": 1200,
+      "rateEvaluationMs": 50,
+      "rateStabilityMs": 200,
+      "rateWindowMs": 2000
+    }
+  },
+  "idleGroups": [
+    {
+      "animation": "kitchen-simmer",
+      "cursorMode": "custom",
+      "id": "kitchen-working",
+      "name": "조리 중",
+      "states": [
+        "countdown",
+        "focus"
+      ]
+    },
+    {
+      "animation": "kitchen-rest",
+      "cursorMode": "off",
+      "id": "kitchen-break",
+      "name": "잠시 휴식",
+      "states": [
+        "shortBreak",
+        "longBreak"
+      ]
+    }
+  ],
+  "product": {
+    "icon": "assets/app-icon.png",
+    "identifier": "com.bright.k.desktop.buddy.kurimanju.v1",
+    "name": "먼작버 쿠리만쥬",
+    "slug": "kurimanju-buddy-v1",
+    "version": "1.0.0"
+  },
+  "projectId": "d96d3511-1992-4a50-a5da-4287f9f41c6b",
+  "schemaVersion": 1,
+  "timer": {
+    "countdownPresets": [
+      300,
+      900,
+      1800
+    ],
+    "countdownSeconds": 900,
+    "enabled": true,
+    "mode": "countdown",
+    "pomodoro": {
+      "focusMinutes": 25,
+      "longBreakMinutes": 15,
+      "rounds": 3,
+      "shortBreakMinutes": 5
+    }
+  }
+}
