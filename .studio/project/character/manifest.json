@@ -1,0 +1,804 @@
+{
+  "anchor": {
+    "x": 0.5,
+    "y": 1
+  },
+  "animations": {
+    "backspace-fruit": {
+      "fps": 8,
+      "frames": [],
+      "loop": false,
+      "resource": "backspace-fruit",
+      "scalePercent": 100,
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "backspace-mermaid": {
+      "fps": 8,
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "loop": false,
+      "resource": "backspace-mermaid",
+      "scalePercent": 100,
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "backspace-picnic": {
+      "fps": 8,
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "loop": false,
+      "resource": "backspace-picnic",
+      "scalePercent": 114,
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "backspace-shop": {
+      "fps": 8,
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "loop": false,
+      "resource": "backspace-shop",
+      "scalePercent": 120,
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "drag-cape": {
+      "exitTransition": {
+        "animation": "drop-cape",
+        "mode": "whole"
+      },
+      "fps": 12,
+      "frames": [],
+      "loop": true,
+      "resource": "resource-3",
+      "scalePercent": 110,
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "drink-01": {
+      "anchorX": 0.497,
+      "fps": 12,
+      "frames": [],
+      "loop": false,
+      "resource": "drink-01",
+      "scalePercent": 100,
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "drink-04": {
+      "anchorX": 0.433,
+      "fps": 12,
+      "frames": [],
+      "loop": false,
+      "resource": "drink-04",
+      "scalePercent": 114,
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "drink-09": {
+      "anchorX": 0.43,
+      "fps": 12,
+      "frames": [],
+      "loop": false,
+      "resource": "drink-09",
+      "scalePercent": 104,
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "drink-18": {
+      "anchorX": 0.42,
+      "fps": 12,
+      "frames": [],
+      "loop": false,
+      "resource": "drink-18",
+      "scalePercent": 120,
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "drink-23": {
+      "anchorX": 0.433,
+      "fps": 12,
+      "frames": [],
+      "loop": false,
+      "resource": "drink-23",
+      "scalePercent": 103,
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "drink-24": {
+      "anchorX": 0.438,
+      "fps": 12,
+      "frames": [],
+      "loop": false,
+      "resource": "drink-24",
+      "scalePercent": 125,
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "drop-cape": {
+      "fps": 16,
+      "frames": [],
+      "loop": false,
+      "resource": "drop-cape",
+      "scalePercent": 119,
+      "useSourceTiming": false,
+      "regions": []
+    },
+    "esc-autumn": {
+      "fps": 8,
+      "frames": [],
+      "loop": false,
+      "resource": "esc-autumn",
+      "scalePercent": 111,
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "esc-beach": {
+      "fps": 8,
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "loop": false,
+      "resource": "esc-beach",
+      "scalePercent": 100,
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "esc-halloween": {
+      "fps": 8,
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "loop": false,
+      "resource": "esc-halloween",
+      "scalePercent": 114,
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "esc-ice": {
+      "fps": 8,
+      "frames": [],
+      "loop": false,
+      "resource": "esc-ice",
+      "scalePercent": 112,
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "esc-peter": {
+      "fps": 8,
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "loop": false,
+      "resource": "esc-peter",
+      "scalePercent": 107,
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "idle-resource-1": {
+      "fps": 12,
+      "frames": [],
+      "loop": true,
+      "resource": "resource-1",
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "keyword-bottle": {
+      "fps": 12,
+      "frames": [],
+      "loop": false,
+      "resource": "keyword-bottle",
+      "scalePercent": 105,
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "keyword-ice": {
+      "fps": 12,
+      "frames": [],
+      "loop": false,
+      "resource": "keyword-ice",
+      "scalePercent": 103,
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "keyword-salute": {
+      "anchorX": 0.564,
+      "fps": 12,
+      "frames": [],
+      "loop": false,
+      "resource": "keyword-salute",
+      "scalePercent": 121,
+      "sourceFacing": "right",
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "keyword-toast": {
+      "anchorX": 0.377,
+      "fps": 12,
+      "frames": [],
+      "loop": false,
+      "resource": "keyword-toast",
+      "scalePercent": 130,
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "kitchen-break-end": {
+      "anchorX": 0.5,
+      "fps": 10,
+      "frames": [
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56
+      ],
+      "loop": false,
+      "resource": "kitchen-rest",
+      "scalePercent": 109,
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "kitchen-rest": {
+      "anchorX": 0.5,
+      "fps": 10,
+      "frames": [],
+      "loop": true,
+      "resource": "kitchen-rest",
+      "scalePercent": 109,
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "kitchen-simmer": {
+      "anchorX": 0.452,
+      "fps": 10,
+      "frames": [],
+      "loop": true,
+      "resource": "kitchen-pot",
+      "scalePercent": 103,
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "kitchen-taste": {
+      "anchorX": 0.446,
+      "fps": 10,
+      "frames": [],
+      "loop": false,
+      "resource": "kitchen-taste",
+      "scalePercent": 103,
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "kitchen-wash": {
+      "anchorX": 0.514,
+      "fps": 10,
+      "frames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21
+      ],
+      "loop": false,
+      "resource": "kitchen-prep",
+      "scalePercent": 104,
+      "sourceFacing": "left",
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "morning-settle": {
+      "anchorX": 0.487,
+      "fps": 10,
+      "frames": [
+        1,
+        2,
+        3,
+        0,
+        4,
+        5,
+        6,
+        0,
+        7,
+        8,
+        9,
+        0,
+        10,
+        11,
+        12,
+        0,
+        13,
+        14,
+        15,
+        0,
+        16,
+        17,
+        18,
+        0,
+        19,
+        20,
+        21,
+        0,
+        22,
+        23,
+        24,
+        0,
+        25,
+        26,
+        27,
+        0,
+        28,
+        29,
+        30,
+        0,
+        31,
+        32,
+        33,
+        0,
+        34,
+        35,
+        36,
+        0
+      ],
+      "loop": false,
+      "resource": "resource-11",
+      "scalePercent": 108,
+      "sourceFacing": "right",
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "morning-walk": {
+      "anchorX": 0.484,
+      "exitTransition": {
+        "animation": "morning-settle",
+        "mode": "perFrame"
+      },
+      "fps": 10,
+      "frames": [],
+      "loop": true,
+      "resource": "resource-10",
+      "scalePercent": 109,
+      "sourceFacing": "right",
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "typing-beer": {
+      "exitTransition": {
+        "animation": "typing-beer-return",
+        "mode": "perFrame"
+      },
+      "fps": 8,
+      "frames": [],
+      "loop": true,
+      "resource": "resource-5",
+      "scalePercent": 104,
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "typing-beer-return": {
+      "fps": 10,
+      "frames": [
+        0,
+        0,
+        1,
+        0,
+        2,
+        3,
+        0,
+        4,
+        5,
+        0,
+        6,
+        7,
+        8,
+        0,
+        9,
+        10,
+        11,
+        12,
+        0,
+        13,
+        14,
+        15,
+        16,
+        0,
+        17,
+        18,
+        19,
+        20,
+        0,
+        21,
+        22,
+        23,
+        24,
+        0,
+        25,
+        26,
+        27,
+        28,
+        0,
+        29,
+        30,
+        31,
+        32,
+        0,
+        33,
+        34,
+        35,
+        0,
+        36,
+        37,
+        0,
+        38,
+        0,
+        0,
+        0,
+        0
+      ],
+      "loop": false,
+      "resource": "resource-8",
+      "scalePercent": 104,
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "typing-kyaa": {
+      "exitTransition": {
+        "animation": "typing-kyaa-return",
+        "mode": "perFrame"
+      },
+      "fps": 8,
+      "frames": [],
+      "loop": false,
+      "resource": "resource-6",
+      "scalePercent": 104,
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "typing-kyaa-return": {
+      "fps": 10,
+      "frames": [
+        0,
+        1,
+        0,
+        0,
+        2,
+        0,
+        3,
+        0,
+        4,
+        0,
+        5,
+        0,
+        6,
+        0,
+        7,
+        0,
+        8,
+        0,
+        0,
+        0,
+        0
+      ],
+      "loop": false,
+      "resource": "resource-9",
+      "scalePercent": 104,
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "typing-taco": {
+      "exitTransition": {
+        "animation": "typing-taco-return",
+        "mode": "perFrame"
+      },
+      "fps": 8,
+      "frames": [],
+      "loop": true,
+      "resource": "resource-4",
+      "scalePercent": 104,
+      "useSourceTiming": true,
+      "regions": []
+    },
+    "typing-taco-return": {
+      "fps": 10,
+      "frames": [
+        0,
+        0,
+        1,
+        0,
+        2,
+        3,
+        0,
+        4,
+        5,
+        0,
+        6,
+        7,
+        8,
+        0,
+        9,
+        10,
+        11,
+        0,
+        12,
+        13,
+        0,
+        14,
+        0,
+        0,
+        15,
+        0,
+        0,
+        16,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "loop": false,
+      "resource": "resource-7",
+      "scalePercent": 104,
+      "useSourceTiming": true,
+      "regions": []
+    }
+  },
+  "defaultAnimation": "idle-resource-1",
+  "id": "character",
+  "license": "LICENSE.txt",
+  "name": "먼작버 쿠리만쥬",
+  "resources": {
+    "backspace-fruit": {
+      "image": "resources/b0c9d768f515298f1df41a1cbcf9676f138fae73086ebf783c46ce467475bedd.gif",
+      "name": "과일 · 숙취"
+    },
+    "backspace-mermaid": {
+      "image": "resources/d2973d4980edc62ff63e4bc8ece793c188c18497d0734018359e78449b2878e1.gif",
+      "name": "인어섬 · 숙취"
+    },
+    "backspace-picnic": {
+      "image": "resources/e60b845fdccddbe392e4cbc4a924b388f5fc0edbf9713b370e37fd8e36446a2f.gif",
+      "name": "피크닉 · 숙취"
+    },
+    "backspace-shop": {
+      "image": "resources/f9315900d7894c2f271f1e1917c7208f944c368a5a2f5381051584ea3b116e88.gif",
+      "name": "가게놀이 · 숙취"
+    },
+    "drink-01": {
+      "image": "resources/f4a021869634482d93b498bc6029d60b0b2810c9f8d309c49e9779c4bf4fb04a.gif",
+      "name": "노멀 · 레몬 캔 한 모금과 캬"
+    },
+    "drink-04": {
+      "image": "resources/39c286321912a9ffce8883ab1db986f42f39cfcd43a700cc8fb63a4f1cdfce87.gif",
+      "name": "에도 · 찻잔 한 모금과 캬"
+    },
+    "drink-09": {
+      "image": "resources/d042475533570313b37264518b0d9863cd970a52de2dacba70ec96933a165d7b.gif",
+      "name": "해변 · 나선 빨대 한 모금과 캬"
+    },
+    "drink-18": {
+      "image": "resources/64880ea68dffd9bef7e51498f9b5b820a8336cfca0ba32f69df7a2048dd610fd.gif",
+      "name": "가게 놀이 · 주스 팩 한 모금과 캬"
+    },
+    "drink-23": {
+      "image": "resources/8eb05ca8a2355616fbc8ce7de90c62a8b11e333a207b42308b227d2cf9423700.gif",
+      "name": "인어 섬 · 코코넛 빨대 한 모금과 캬"
+    },
+    "drink-24": {
+      "image": "resources/38e67b132f8beb224ecf5fc44b6f73741cb07d52cd080b35249a1c6a892137ed.gif",
+      "name": "달맞이 · 작은 잔 한 모금과 캬"
+    },
+    "drop-cape": {
+      "image": "resources/fa21d49983046675dd791e25c6b64b8ffe382716f5f4d0cd5e94b10188594c5a.gif",
+      "name": "망토 쿠리만쥬 · 드래그 놓기"
+    },
+    "esc-autumn": {
+      "image": "resources/16b5bdcf40ffd71c3962b5dc41fabf4963685e3e74661ce9f1ba2cd0a7e621b5.gif",
+      "name": "먼가 작은 가을 · 숙취"
+    },
+    "esc-beach": {
+      "image": "resources/3ef79f0a5b5cd15f4cccbb69b27945f38de7c7097b3b182b34ff1e86666ba013.gif",
+      "name": "해변 · 숙취"
+    },
+    "esc-halloween": {
+      "image": "resources/11ebdc748a025a5f755f3dae8767a910daf2a21f380fa108c5f23481c48a3c6c.gif",
+      "name": "할로윈 · 숙취"
+    },
+    "esc-ice": {
+      "image": "resources/11074e488b191fe6e714202ef8c76fea7779f4267c5948b06c34a05abfc0333c.gif",
+      "name": "아이스크림 · 숙취"
+    },
+    "esc-peter": {
+      "image": "resources/f352ba26cb0aa1bf88c07b8813a727a7846a6dcce0a41265818d6b9e3c223e7a.gif",
+      "name": "피터팬 · 숙취"
+    },
+    "keyword-bottle": {
+      "image": "resources/577157ef1d31c109feea679c87a2eb22e9fe2a4efd754ccc92cb3124bcc1ac1c.gif",
+      "name": "앉아서 병째로 마시고 캬"
+    },
+    "keyword-ice": {
+      "image": "resources/8aaa76f9b365e36f8c43671f5554ddee75fb008da21127a102b3dea2d5db7c65.gif",
+      "name": "앉아서 얼음잔 한 모금과 캬"
+    },
+    "keyword-salute": {
+      "image": "resources/c3577a5263cecca1c0ff658b75bf0334fcee712ae607fadb572130086610b5e0.gif",
+      "name": "피터팬 · 경례"
+    },
+    "keyword-toast": {
+      "image": "resources/fe446413421bc58a5d468cd6bd0970958d2007a7cfeb68697fe075671119e63c.gif",
+      "name": "백설공주 · 건배"
+    },
+    "kitchen-pot": {
+      "image": "resources/76af1b9d682279f0aa0f56f4553eee798aed815118937e1ab1cfd355d229242f.gif",
+      "name": "냄비 젓기"
+    },
+    "kitchen-prep": {
+      "image": "resources/d31b6b8d8fa70d4dee7317cd9edb5d236acbe085dec76a3783669c8d40cd8cea.gif",
+      "name": "씻기"
+    },
+    "kitchen-rest": {
+      "image": "resources/6bddba41a963f2468a20a014babadff0ebf168ecf2fe7aba94e820544ca4be98.gif",
+      "name": "앉아서 따뜻한 차 마시기"
+    },
+    "kitchen-taste": {
+      "image": "resources/24e6ef3ce688e5b38ca141c9deded67b9c13340be5a7af6ae5899467dc54503a.gif",
+      "name": "국자로 국물 맛보기"
+    },
+    "resource-1": {
+      "image": "resources/f8ffbec12fd33d48a85c45623dc18067faa68d86db109bbf5aac4984842d262e.gif",
+      "name": "기본 대기"
+    },
+    "resource-10": {
+      "image": "resources/bd8c7fc2de268ed69487b8978f9e9fbc0e0db845da6745b21ed58963d6c01879.gif",
+      "name": "숙취 · 종종걸음"
+    },
+    "resource-11": {
+      "image": "resources/3809121c567120d22283e035f62f1b9e6249093d4f8efb59dd4da671d58b0fc7.gif",
+      "name": "숙취 · 앉아서 쉬기"
+    },
+    "resource-3": {
+      "image": "resources/56d1ea852e75a9102e008beea267232ee44364aedde1815aeffc8f7d368b1fba.gif",
+      "name": "망토 쿠리만쥬 · 버디 드래그"
+    },
+    "resource-4": {
+      "image": "resources/9ff28560e7ca558dbdbc41082fb1e3f1b2933fa45227f4c7c924cd5f940e4545.gif",
+      "name": "타코 한입 · 타이핑"
+    },
+    "resource-5": {
+      "image": "resources/d35187ff4a27cfa10b21fc9c93697aca6306e78839417eae6c49763ae2be7fce.gif",
+      "name": "맥주 꿀꺽 · 타이핑"
+    },
+    "resource-6": {
+      "image": "resources/0be5d785f63edb619e3d53ca5a92ee868d657fdafdee285b99d03dfca139e149.gif",
+      "name": "캬— · 타이핑"
+    },
+    "resource-7": {
+      "image": "resources/d7f59779604683cb66cf5e94514f102970fb74bbbf62e022165e759a9e29696e.gif",
+      "name": "타코 한입 · 손 내리기"
+    },
+    "resource-8": {
+      "image": "resources/5f5f44763f2ca4ab9709eac8f7fb440a8e6dc992ec3df4c7d99e964b3020b247.gif",
+      "name": "맥주 꿀꺽 · 손 내리기"
+    },
+    "resource-9": {
+      "image": "resources/b94dd108ae2722169de738fd9e509b681485c05d90bbd9b9f8ca5efa6c7c10f9.gif",
+      "name": "캬— · 손 내리기"
+    }
+  },
+  "schemaVersion": 1,
+  "sheet": {
+    "frameCount": 1,
+    "frameHeight": 256,
+    "frameWidth": 256,
+    "height": 256,
+    "width": 256
+  },
+  "sounds": {
+    "ladle-chime": {
+      "audio": "resources/cc045d1474cf62d48620f1de8dd4d22adad9f95bc84bf6140a82ff4d17fcf0b7.wav",
+      "name": "타이머 완료 · 국자와 그릇"
+    },
+    "voice-kyaa": {
+      "audio": "resources/eae7f65545c87bd5e0b61c6e7a3011c3d9517973124f38013a1fee149737596a.wav",
+      "name": "쿠리만쥬 · 캬아"
+    }
+  }
+}
