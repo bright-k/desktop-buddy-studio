@@ -50,6 +50,26 @@ fn two_examples_validate_and_have_different_identity_and_content() {
     assert_eq!(cat.data.sequences.iter().flatten().count(), 1);
 }
 #[test]
+fn image_resources_allow_128_entries_and_reject_129() {
+    let (project, mut character) = parts();
+    let resource = |i| Resource {
+        image: format!("resources/image-{i}.gif"),
+        name: None,
+    };
+    character.resources = (0..128)
+        .map(|i| (format!("image-{i}"), resource(i)))
+        .collect();
+    validate_parts(project.clone(), character.clone()).unwrap();
+
+    character.resources.insert("extra".into(), resource(128));
+    let error = validate_parts(project, character).unwrap_err();
+    assert!(error
+        .0
+        .iter()
+        .any(|d| d.path == "$.resources" && d.message.contains("maximum 128 resources")));
+}
+
+#[test]
 fn mouse_input_groups_require_distinct_inputs_and_consistent_release_behavior() {
     let (mut project, character) = parts();
     let binding = |inputs: serde_json::Value, stop_on_release: bool| {
@@ -146,11 +166,20 @@ fn typing_stopped_validates_timing_and_allows_only_one_binding() {
         "trigger":{"type":"typingStopped","minTypingSeconds":2,"minKeys":5,"pauseMs":500,"minIntervalSeconds":10},
         "effect":{"type":"playAnimation","animation":"click"}
     });
+    for seconds in [0, 3, 10, 600] {
+        event["trigger"]["minIntervalSeconds"] = seconds.into();
+        project
+            .bindings
+            .push(serde_json::from_value(event.clone()).unwrap());
+        validate_parts(project.clone(), character.clone()).unwrap();
+        project.bindings.pop();
+    }
+    event["trigger"]["minIntervalSeconds"] = 10.into();
     project
         .bindings
         .push(serde_json::from_value(event.clone()).unwrap());
-    validate_parts(project.clone(), character.clone()).unwrap();
     event["id"] = "second-typing-done".into();
+    event["trigger"]["minIntervalSeconds"] = 601.into();
     event["trigger"]["pauseMs"] = 499.into();
     project
         .bindings
@@ -161,6 +190,7 @@ fn typing_stopped_validates_timing_and_allows_only_one_binding() {
         "{error}"
     );
     assert!(error.contains("trigger.pauseMs"), "{error}");
+    assert!(error.contains("trigger.minIntervalSeconds"), "{error}");
 }
 
 #[test]

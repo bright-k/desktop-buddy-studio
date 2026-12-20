@@ -300,6 +300,26 @@ function harness(t, options = {}) {
   };
 }
 
+test('exit transitions play just the selected row and start the new clip at zero', t => {
+  const frames = xs => xs.map(x => ({
+    image: 'sheet', region: { x, y: 0, width: 16, height: 16 }, durationMs: 50,
+  }));
+  const h = harness(t, { plan: { animations: {
+    idle: { looping: true, frames: frames([100, 101]) },
+    exit: { looping: false, frames: frames([1, 0, 2, 3, 0, 4, 0]) },
+  } } });
+  const state = { ...h.state(1), transition: {
+    animation: 'exit', offsetMs: 100, durationMs: 150, facingLeft: false,
+  } };
+  h.renderer.update(state, 1);
+  h.step(0); h.images[0].onload(); h.step(0);
+  h.step(50);
+  h.renderer.update({ ...state, animationElapsedMs: 90 }, 2);
+  h.step(90); h.step(100); h.step(150); h.step(200);
+  assert.deepEqual(h.drawCalls.map(call => call[1]), [2, 3, 0, 100, 101]);
+  assert.equal(h.acknowledgements.length, 1);
+});
+
 test('restarts with identical pixels are acknowledged after an actual draw, capped at 30 FPS', t => {
   const h = harness(t);
   h.renderer.update(h.state(1), 1); h.step(0); h.images[0].onload(); h.step(0);

@@ -12,6 +12,16 @@
             "null"
           ]
         },
+        "exitTransition": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ExitTransition"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "fps": {
           "default": 12,
           "format": "uint32",
@@ -93,6 +103,29 @@
         "scaleEnvelope"
       ],
       "type": "object"
+    },
+    "ExitTransition": {
+      "additionalProperties": false,
+      "properties": {
+        "animation": {
+          "type": "string"
+        },
+        "mode": {
+          "$ref": "#/$defs/ExitTransitionMode"
+        }
+      },
+      "required": [
+        "animation",
+        "mode"
+      ],
+      "type": "object"
+    },
+    "ExitTransitionMode": {
+      "enum": [
+        "whole",
+        "perFrame"
+      ],
+      "type": "string"
     },
     "FrameRegion": {
       "additionalProperties": false,

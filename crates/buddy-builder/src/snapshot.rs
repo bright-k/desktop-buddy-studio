@@ -67,6 +67,15 @@ pub(crate) fn write_runtime_snapshot(
             }
         }
     }
+    // Keep explicit clip references, including shared targets, in the runtime manifest.
+    let mut pending = animations.iter().cloned().collect::<Vec<_>>();
+    while let Some(name) = pending.pop() {
+        if let Some(config) = &character.animations[&name].exit_transition {
+            if animations.insert(config.animation.clone()) {
+                pending.push(config.animation.clone());
+            }
+        }
+    }
     let original_layout = CanvasLayout {
         horizontal_anchor_extent: character.horizontal_anchor_extent(),
         scale_envelope: character.animation_scale_envelope(),
@@ -222,6 +231,12 @@ mod tests {
         }
         character["animations"]["unused"]["anchorX"] = json!(0.0);
         character["animations"]["unused"]["scalePercent"] = json!(200);
+        character["animations"]["typing"]["exitTransition"] = json!({
+            "animation": "settle", "mode": "perFrame"
+        });
+        character["animations"]["settle"] = json!({
+            "frames": [2, 0, 3, 0], "loop": false, "fps": 20
+        });
         let wave = b"RIFF\x26\0\0\0WAVEfmt \x10\0\0\0\x01\0\x01\0\x40\x1f\0\0\x40\x1f\0\0\x01\0\x08\0data\x02\0\0\0\x80\x80";
         for name in ["audible", "silent", "unlinked"] {
             fs::write(sprite.with_file_name(format!("{name}.wav")), wave).unwrap();
@@ -248,6 +263,7 @@ mod tests {
         assert_ne!(source.content_hash, runtime.content_hash);
         assert_eq!(runtime.canvas_size(1.0), source.canvas_size(1.0));
         assert_eq!(runtime.footprints.idle, source.footprints.idle);
+        assert!(runtime.data.character.animations.contains_key("settle"));
         assert_eq!(
             runtime
                 .data

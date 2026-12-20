@@ -18,8 +18,11 @@ fn data(bindings: Value) -> ValidatedProject {
     validate_parts(project, character).unwrap()
 }
 fn runtime(bindings: Value) -> Runtime {
+    with_project(data(bindings))
+}
+fn with_project(project: ValidatedProject) -> Runtime {
     Runtime::new(
-        data(bindings),
+        project,
         Rect {
             x: 0.0,
             y: 0.0,
@@ -1049,6 +1052,287 @@ fn typing_stop(pause_ms: u32) -> Value {
     })
 }
 
+fn with_typing_transitions(bindings: Value) -> Runtime {
+    let mut d = data(bindings);
+    d.project.defaults.timing.rate_stability_ms = 0;
+    d.project.defaults.timing.idle_timeout_ms = 1200;
+    for (id, target) in [("typing", "lowerHands"), ("typingFast", "restGlass")] {
+        let clip = serde_json::from_value(json!({
+            "frames":[1,0,2,3,0], "fps":20, "loop":false
+        }))
+        .unwrap();
+        d.character.animations.insert(target.into(), clip);
+        d.character.animations.get_mut(id).unwrap().exit_transition = Some(ExitTransition {
+            animation: target.into(),
+            mode: ExitTransitionMode::PerFrame,
+        });
+    }
+    let validated = validate_parts(d.project, d.character).unwrap();
+    with_project(validated)
+}
+
+#[test]
+fn legacy_typing_transition_loads_as_an_explicit_exit_transition() {
+    let clip: Animation = serde_json::from_value(json!({
+        "frames":[0], "loop":true,
+        "typingTransition":{"animation":"lowerHands","mode":"perFrame"}
+    }))
+    .unwrap();
+    let saved = serde_json::to_value(clip).unwrap();
+    assert_eq!(
+        saved["exitTransition"],
+        json!({"animation":"lowerHands","mode":"perFrame"})
+    );
+    assert!(saved.get("typingTransition").is_none());
+}
+
+#[test]
+fn completed_click_uses_last_pose_and_a_new_click_interrupts_the_exit() {
+    let mut d = data(json!([
+        {"id":"click","trigger":{"type":"buddyClick"},"effect":{"type":"playAnimation","animation":"click"}}
+    ]));
+    d.character.animations.insert(
+        "settle".into(),
+        serde_json::from_value(json!({"frames":[1,0,2,3,0],"fps":20,"loop":false})).unwrap(),
+    );
+    d.character
+        .animations
+        .get_mut("click")
+        .unwrap()
+        .exit_transition = Some(ExitTransition {
+        animation: "settle".into(),
+        mode: ExitTransitionMode::PerFrame,
+    });
+    let mut r = with_project(validate_parts(d.project, d.character).unwrap());
+    r.set_controls(
+        0,
+        Controls {
+            keyboard: false,
+            ..r.controls()
+        },
+    );
+    r.handle(0, InputEvent::BuddyClick);
+    r.tick(166);
+    assert_eq!(r.state().animation, "click");
+    r.tick(167);
+    assert_eq!(r.state().animation, "idle");
+    let path = r.state().transition.unwrap();
+    assert_eq!((path.offset_ms, path.duration_ms), (100., 150.));
+    r.handle(200, InputEvent::BuddyClick);
+    assert_eq!(r.state().animation, "click");
+    assert!(r.state().transition.is_none());
+    r.reset(201);
+    assert!(r.state().transition.is_none());
+}
+
+#[test]
+fn held_key_and_drag_exit_on_release_including_native_capture_resume() {
+    let mut d = data(json!([
+        {"id":"held","trigger":{"type":"whileKeyDown","code":"KeyB"},"effect":{"type":"sustainAnimation","animation":"typing"}},
+        {"id":"drag","trigger":{"type":"drag"},"effect":{"type":"sustainAnimation","animation":"walk"}}
+    ]));
+    for name in ["typing", "walk"] {
+        d.character
+            .animations
+            .get_mut(name)
+            .unwrap()
+            .exit_transition = Some(ExitTransition {
+            animation: "click".into(),
+            mode: ExitTransitionMode::Whole,
+        });
+    }
+    let mut r = with_project(validate_parts(d.project, d.character).unwrap());
+    down(&mut r, 0, "KeyB");
+    up(&mut r, 100, "KeyB");
+    assert_eq!(r.state().transition.unwrap().animation, "click");
+    r.handle(120, InputEvent::DragStart);
+    assert!(r.state().transition.is_none());
+    r.handle(420, InputEvent::DragEnd);
+    assert_eq!(r.state().transition.unwrap().animation, "click");
+    let enabled = r.controls();
+    r.set_controls(
+        600,
+        Controls {
+            active: false,
+            keyboard: false,
+            mouse: false,
+            ..enabled
+        },
+    );
+    r.handle(610, InputEvent::DragStart);
+    r.set_controls(
+        900,
+        Controls {
+            keyboard: false,
+            mouse: false,
+            ..enabled
+        },
+    );
+    r.handle(900, InputEvent::DragEnd);
+    let release = r.state();
+    assert_eq!(release.transition.unwrap().animation, "click");
+    r.set_controls(935, enabled);
+    r.handle(
+        940,
+        InputEvent::Rearm {
+            keys: vec![],
+            buttons: vec![],
+        },
+    );
+    assert_eq!(r.state().action_instance_id, release.action_instance_id);
+    assert_eq!(r.state().animation_elapsed_ms, 40.);
+    assert_eq!(r.state().transition.unwrap().animation, "click");
+}
+
+#[test]
+fn timer_plays_immediately_and_exits_after_the_configured_duration() {
+    let mut d = data(json!([
+        {"id":"timer","trigger":{"type":"timerCompleted","phase":"countdown"},
+         "effect":{"type":"playAnimation","animation":"jump","durationMs":550}}
+    ]));
+    d.project.timer = Some(TimerDefaults {
+        enabled: true,
+        ..Default::default()
+    });
+    d.character
+        .animations
+        .get_mut("jump")
+        .unwrap()
+        .exit_transition = Some(ExitTransition {
+        animation: "click".into(),
+        mode: ExitTransitionMode::Whole,
+    });
+    let mut r = with_project(validate_parts(d.project, d.character).unwrap());
+    r.handle(
+        0,
+        InputEvent::TimerCompleted {
+            phase: TimerCompletion::Countdown,
+        },
+    );
+    r.tick(0);
+    assert_eq!(r.state().animation, "jump");
+    assert!(r.state().transition.is_none());
+    r.tick(549);
+    assert_eq!(r.state().animation, "jump");
+    r.tick(550);
+    assert_eq!(r.state().transition.unwrap().animation, "click");
+}
+
+#[test]
+fn exit_transition_uses_only_the_selected_clip_and_can_be_cleared() {
+    let mut d = data(json!([
+        {"id":"slow","trigger":{"type":"typingRate","minKps":0.5},"effect":{"type":"sustainAnimation","animation":"typing"}}
+    ]));
+    d.project.defaults.timing.rate_stability_ms = 0;
+    d.project.defaults.timing.idle_timeout_ms = 500;
+    d.character.animations.insert(
+        "typing-return".into(),
+        serde_json::from_value(json!({"frames":[1,0,2,0],"fps":20,"loop":false})).unwrap(),
+    );
+    for enabled in [false, true, false] {
+        d.character
+            .animations
+            .get_mut("typing")
+            .unwrap()
+            .exit_transition = enabled.then(|| ExitTransition {
+            animation: "click".into(),
+            mode: ExitTransitionMode::Whole,
+        });
+        let mut r = with_project(validate_parts(d.project.clone(), d.character.clone()).unwrap());
+        tap(&mut r, 0, "KeyA");
+        r.tick(0);
+        assert_eq!(r.state().animation, "typing");
+        r.tick(500);
+        let path = r.state().transition;
+        assert_eq!(path.is_some(), enabled);
+        if let Some(path) = path {
+            assert_eq!(path.animation, "click");
+            assert_eq!(path.offset_ms, 0.);
+            assert!((path.duration_ms - 2000. / 12.).abs() < 0.001);
+        }
+    }
+}
+
+#[test]
+fn invalid_exit_transition_targets_and_segments_are_rejected() {
+    let mut d = data(json!([]));
+    d.character.animations.insert(
+        "long".into(),
+        serde_json::from_value(json!({"frames":[0,1],"fps":2,"loop":false})).unwrap(),
+    );
+    for (source, target, mode) in [
+        ("typing", "missing", ExitTransitionMode::Whole),
+        ("typing", "typingFast", ExitTransitionMode::Whole),
+        ("click", "click", ExitTransitionMode::Whole),
+        ("typing", "long", ExitTransitionMode::Whole),
+        ("typing", "click", ExitTransitionMode::PerFrame),
+    ] {
+        let mut character = d.character.clone();
+        character
+            .animations
+            .get_mut(source)
+            .unwrap()
+            .exit_transition = Some(ExitTransition {
+            animation: target.into(),
+            mode,
+        });
+        assert!(validate_parts(d.project.clone(), character)
+            .unwrap_err()
+            .to_string()
+            .contains("exitTransition"));
+    }
+}
+
+#[test]
+fn transition_selects_outgoing_pose_and_retargets_without_restarting() {
+    let mut r = with_typing_transitions(json!([
+        {"id":"slow","trigger":{"type":"typingRate","minKps":0.5,"maxKps":1},"effect":{"type":"sustainAnimation","animation":"typing"}},
+        {"id":"fast","trigger":{"type":"typingRate","minKps":1},"effect":{"type":"sustainAnimation","animation":"typingFast"}},
+        {"id":"click","trigger":{"type":"buddyClick"},"effect":{"type":"playAnimation","animation":"click"}}
+    ]));
+    tap(&mut r, 0, "KeyA");
+    r.tick(0);
+    assert_eq!(r.state().animation, "typing");
+    assert!(r.state().transition.is_none());
+    // After several loops, the second pose has a 150 ms return sequence.
+    tap(&mut r, 1100, "KeyB");
+    r.tick(1150);
+    assert_eq!(r.state().animation, "typingFast");
+    let path = r.state().transition.unwrap();
+    assert_eq!(path.animation, "lowerHands");
+    assert_eq!((path.offset_ms, path.duration_ms), (100., 150.));
+    r.tick(2000);
+    assert_eq!(r.state().animation, "typing");
+    assert_eq!(r.state().transition.unwrap().animation, "restGlass");
+    tap(&mut r, 2010, "KeyC");
+    r.tick(2050);
+    assert_eq!(r.state().animation, "typingFast");
+    let continued = r.state().transition.unwrap();
+    assert_eq!(continued.animation, "restGlass");
+    assert_eq!(continued.duration_ms, 50.);
+    r.handle(2060, InputEvent::BuddyClick);
+    assert_eq!(r.state().animation, "click");
+    assert!(r.state().transition.is_none());
+}
+
+#[test]
+fn transition_does_not_shorten_the_stop_reaction() {
+    let mut r = with_typing_transitions(json!([
+        typing_stop(1100),
+        {"id":"typing","trigger":{"type":"typingRate","minKps":0.5},"effect":{"type":"sustainAnimation","animation":"typing"}}
+    ]));
+    typing_burst(&mut r, 0);
+    r.tick(3100);
+    let path = r.state().transition.unwrap();
+    assert_eq!(r.state().animation, "jump");
+    let end = 3100 + path.duration_ms as u64 + 100;
+    r.tick(end - 1);
+    assert_eq!(r.state().animation, "jump");
+    r.tick(end);
+    assert_eq!(r.state().animation, "idle");
+    assert!(r.state().transition.is_none());
+}
+
 fn typing_burst(buddy: &mut Runtime, start: u64) {
     for offset in [0, 500, 1000, 1500, 2000] {
         tap(buddy, start + offset, "KeyA");
@@ -1080,6 +1364,23 @@ fn typing_stopped_ignores_short_bursts_navigation_shortcuts_and_repeats() {
     tap(&mut buddy, 4000, "KeyA");
     buddy.tick(5200);
     assert_eq!(buddy.performance(5200).reactions_started, 0);
+}
+
+#[test]
+fn typing_stopped_allows_zero_interval_and_honors_short_intervals() {
+    for (interval, second_start, expected) in
+        [(0, 2800, "click"), (3, 2999, "idle"), (3, 3000, "click")]
+    {
+        let mut event = typing_stop(700);
+        event["trigger"]["minIntervalSeconds"] = interval.into();
+        let mut buddy = runtime(json!([event]));
+        typing_burst(&mut buddy, 0);
+        buddy.tick(2700);
+        assert_eq!(buddy.state().animation, "jump");
+        typing_burst(&mut buddy, second_start);
+        buddy.tick(second_start + 2700);
+        assert_eq!(buddy.state().animation, expected);
+    }
 }
 
 #[test]

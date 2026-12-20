@@ -80,6 +80,91 @@ pub struct ValidatedProject {
     pub sequence_alternatives: Vec<Vec<Vec<KeyStep>>>,
     pub render_plan: RenderPlan,
 }
+
+impl ValidatedProject {
+    fn validate_exit_transitions(&self) -> Result<(), ValidationError> {
+        for (name, clip) in &self.character.animations {
+            let Some(config) = &clip.exit_transition else {
+                continue;
+            };
+            let target = &self.character.animations[&config.animation];
+            let invalid = |reason| {
+                problem(
+                    &self.project.character,
+                    &format!("$.animations.{name}.exitTransition"),
+                    "INVALID_TRANSITION",
+                    reason,
+                )
+            };
+            // Resource-backed frame counts and GIF delays are known only after decoding.
+            let plan = &self.render_plan.animations;
+            let Some(path) = plan.get(&config.animation) else {
+                continue;
+            };
+            let per_frame = config.mode == ExitTransitionMode::PerFrame;
+            if per_frame
+                && (target.frames.len() != path.frames.len()
+                    || target.frames.last() != Some(&0)
+                    || plan.get(name).is_some_and(|source| {
+                        target.frames.iter().filter(|&&i| i == 0).count() != source.frames.len()
+                    }))
+            {
+                return Err(invalid("프레임별 전환은 원본의 각 프레임마다 0번 프레임으로 끝나는 구간이 하나씩 필요합니다."));
+            }
+            let mut duration = 0.0;
+            for (i, frame) in path.frames.iter().enumerate() {
+                duration += frame.duration_ms;
+                if duration > 500.0 + 1e-6 {
+                    return Err(invalid(
+                        "전환 동작은 한 번에 500ms까지만 재생할 수 있습니다.",
+                    ));
+                }
+                if per_frame && target.frames[i] == 0 {
+                    duration = 0.0;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    // GIFs sharing the exact neutral pose need a common crop. A taller gesture
+    // would otherwise change the apparent size of the same frame on return.
+    fn align_transition_clips(&mut self) {
+        let mut groups = BTreeMap::<String, Vec<String>>::new();
+        for (name, source) in &self.render_plan.animations {
+            let Some(config) = &self.character.animations[name].exit_transition else {
+                continue;
+            };
+            let id = config.animation.as_str();
+            let neutral = &source.frames[0].image;
+            let path = &self.render_plan.animations[id];
+            if source.frames.last().is_some_and(|f| &f.image == neutral)
+                && path.frames.last().is_some_and(|f| &f.image == neutral)
+                && [name.as_str(), id].iter().all(|&key| {
+                    let clip = &self.character.animations[key];
+                    clip.resource.is_some() && clip.regions.is_empty()
+                })
+            {
+                groups
+                    .entry(neutral.clone())
+                    .or_default()
+                    .extend([name.clone(), id.to_owned()]);
+            }
+        }
+        for names in groups.into_values() {
+            let bounds = names
+                .iter()
+                .map(|name| self.render_plan.animations[name].frames[0].region)
+                .reduce(crate::media::union_bounds)
+                .unwrap();
+            for name in names {
+                for frame in &mut self.render_plan.animations.get_mut(&name).unwrap().frames {
+                    frame.region = bounds;
+                }
+            }
+        }
+    }
+}
 #[derive(Debug, Clone)]
 pub struct LoadedProject {
     pub root: PathBuf,
@@ -582,14 +667,14 @@ fn validate_parts_inner(
         "at most 128 animations",
     );
     check(
-        character.resources.len() <= 32
+        character.resources.len() <= 128
             && character
                 .resources
                 .keys()
                 .all(|id| safe_id(id) && id != "sheet"),
         char_file,
         "$.resources",
-        "maximum 32 resources; unique portable IDs other than sheet",
+        "maximum 128 resources; unique portable IDs other than sheet",
     );
     check(
         character.sounds.len() <= 32 && character.sounds.keys().all(|id| safe_id(id)),
@@ -622,6 +707,18 @@ fn validate_parts_inner(
     for (name, animation) in &character.animations {
         let path = format!("$.animations.{name}");
         check(safe_id(name), char_file, &path, "invalid animation name");
+        if let Some(config) = &animation.exit_transition {
+            check(
+                &config.animation != name
+                    && character
+                        .animations
+                        .get(&config.animation)
+                        .is_some_and(|a| !a.looping),
+                char_file,
+                &format!("{path}.exitTransition.animation"),
+                "전환에는 원본과 다른 동작을 선택하고 반복 재생을 꺼 주세요.",
+            );
+        }
         check(
             (1..=30).contains(&animation.fps),
             char_file,
@@ -783,7 +880,7 @@ fn validate_parts_inner(
                     ("minTypingSeconds", *min_typing_seconds, 2, 60),
                     ("minKeys", *min_keys, 2, 100),
                     ("pauseMs", *pause_ms, 500, 5000),
-                    ("minIntervalSeconds", *min_interval_seconds, 10, 600),
+                    ("minIntervalSeconds", *min_interval_seconds, 0, 600),
                 ] {
                     check(
                         (min..=max).contains(&value),
@@ -1047,13 +1144,15 @@ fn validate_parts_inner(
     if !errors.is_empty() {
         return Err(ValidationError(errors));
     }
-    Ok(ValidatedProject {
+    let data = ValidatedProject {
         render_plan: legacy_plan(&character, "sheet"),
         project,
         character,
         sequences,
         sequence_alternatives,
-    })
+    };
+    data.validate_exit_transitions()?;
+    Ok(data)
 }
 
 pub fn safe_id(value: &str) -> bool {
@@ -1468,7 +1567,7 @@ fn load_project_inner(
             ));
         }
         read_source(&root, &relative, PNG_LIMIT, &mut files, retain_bytes)?;
-        resource_paths.insert(id.as_str(), relative);
+        resource_paths.insert(id.clone(), relative);
     }
     let mut sound_files = BTreeMap::new();
     for (id, sound) in &data.character.sounds {
@@ -1564,6 +1663,7 @@ fn load_project_inner(
             })?;
             data.render_plan.animations.insert(name.clone(), clip);
         }
+        data.align_transition_clips();
         (
             crate::render_footprints(
                 &data.character,
@@ -1574,6 +1674,7 @@ fn load_project_inner(
             BTreeMap::new(),
         )
     };
+    data.validate_exit_transitions()?;
     Ok(LoadedProject {
         root,
         entry_relative_path: entry_name.into(),

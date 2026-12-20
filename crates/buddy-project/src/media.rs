@@ -219,7 +219,7 @@ fn merge_footprint(target: &mut Option<(Point, Point)>, (min, max): (Point, Poin
     }
 }
 
-fn union_bounds(a: FrameRegion, b: FrameRegion) -> FrameRegion {
+pub(crate) fn union_bounds(a: FrameRegion, b: FrameRegion) -> FrameRegion {
     let x = a.x.min(b.x);
     let y = a.y.min(b.y);
     FrameRegion {

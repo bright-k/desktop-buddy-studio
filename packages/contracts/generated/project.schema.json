@@ -1407,7 +1407,7 @@
             "minIntervalSeconds": {
               "format": "uint32",
               "maximum": 600,
-              "minimum": 10,
+              "minimum": 0,
               "type": "integer"
             },
             "minKeys": {

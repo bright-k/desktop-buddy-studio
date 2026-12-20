@@ -545,7 +545,7 @@ pub enum Trigger {
         min_keys: u32,
         #[schemars(range(min = 500, max = 5000))]
         pause_ms: u32,
-        #[schemars(range(min = 10, max = 600))]
+        #[schemars(range(min = 0, max = 600))]
         min_interval_seconds: u32,
     },
     KeySequence {
@@ -947,6 +947,20 @@ pub enum SourceFacing {
     Right,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(rename_all = "camelCase")]
+pub enum ExitTransitionMode {
+    Whole,
+    PerFrame,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ExitTransition {
+    pub animation: String,
+    pub mode: ExitTransitionMode,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Animation {
@@ -965,6 +979,12 @@ pub struct Animation {
     pub scale_percent: Option<u16>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub source_facing: Option<SourceFacing>,
+    #[serde(
+        default,
+        alias = "typingTransition",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub exit_transition: Option<ExitTransition>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[schemars(range(min = 0.0, max = 1.0))]
     pub anchor_x: Option<f64>,
@@ -987,7 +1007,7 @@ pub struct Resource {
     #[schemars(length(min = 1, max = 80))]
     pub name: Option<String>,
 }
-#[derive(Debug, Clone, Copy, Serialize, Deserialize, JsonSchema, TS)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(deny_unknown_fields)]
 pub struct FrameRegion {
     pub x: u32,
@@ -1072,6 +1092,8 @@ pub fn typescript_declarations() -> String {
         Sheet::decl(),
         Point::decl(),
         SourceFacing::decl(),
+        ExitTransitionMode::decl(),
+        ExitTransition::decl(),
         Animation::decl(),
         Resource::decl(),
         SoundResource::decl(),

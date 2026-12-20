@@ -3,9 +3,10 @@ use crate::{
     PerformanceSnapshot, ReactionEnd, Rect, PROTOCOL_VERSION,
 };
 use buddy_project::{
-    is_modifier, is_supported_key, CursorDirection, Effect, IdleCursorMode, Interruption,
-    KeyModifier, MotionVariation, MotionVariationMode, MouseButton, Point, PointerInput, Retrigger,
-    SoundCue, SourceFacing, TimerCompletion, TimerPhase, Trigger, ValidatedProject, WheelDirection,
+    is_modifier, is_supported_key, CursorDirection, Effect, ExitTransitionMode, IdleCursorMode,
+    Interruption, KeyModifier, MotionVariation, MotionVariationMode, MouseButton, Point,
+    PointerInput, Retrigger, SoundCue, SourceFacing, TimerCompletion, TimerPhase, Trigger,
+    ValidatedProject, WheelDirection,
 };
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -23,12 +24,22 @@ pub struct CharacterState {
     pub action_instance_id: u32,
     pub animation: String,
     pub animation_elapsed_ms: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub transition: Option<TransitionPlayback>,
     pub source: AnimationSource,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sound: Option<SoundCue>,
     pub facing_left: bool,
     pub position: Point,
     pub typing_band_id: Option<String>,
+}
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema, TS)]
+#[serde(rename_all = "camelCase")]
+pub struct TransitionPlayback {
+    pub animation: String,
+    pub offset_ms: f64,
+    pub duration_ms: f64,
+    pub facing_left: bool,
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema, TS)]
 #[serde(rename_all = "camelCase")]
@@ -233,6 +244,7 @@ pub struct Runtime {
     display: String,
     display_source: AnimationSource,
     display_binding: Option<usize>,
+    transition: Option<TransitionPlayback>,
     animation_started_at: u64,
     action_instance: u32,
 }
@@ -366,6 +378,7 @@ impl Runtime {
             display,
             display_source: AnimationSource::Idle,
             display_binding: None,
+            transition: None,
             animation_started_at: 0,
             action_instance: 1,
         }
@@ -417,9 +430,19 @@ impl Runtime {
     pub fn reset(&mut self, now: u64) {
         self.reset_inputs(now, false);
     }
-    fn reset_inputs(&mut self, now: u64, keep_timer_reaction: bool) {
+    fn reset_inputs(&mut self, now: u64, capture_change: bool) {
         self.now = self.now.max(now);
-        let keep_playing = keep_timer_reaction
+        // The native player reconnects capture when a drag ends. Let the
+        // release run, including through the following input rearm.
+        let keep_exit = capture_change
+            && self.controls.active
+            && (self.dragging
+                || (self.display_source == AnimationSource::Idle
+                    && self.transition.as_ref().is_some_and(|path| {
+                        (self.now.saturating_sub(self.animation_started_at) as f64)
+                            < path.duration_ms
+                    })));
+        let keep_playing = capture_change
             && self.controls.active
             && self.one_shot.as_ref().is_some_and(|shot| {
                 matches!(
@@ -464,7 +487,7 @@ impl Runtime {
         self.cursor = None;
         self.continuous_binding = None;
         self.moving = false;
-        self.sync_display(!keep_playing);
+        self.sync_display(!keep_playing && !keep_exit);
     }
     pub fn set_controls(&mut self, now: u64, controls: Controls) {
         self.advance(now);
@@ -474,7 +497,7 @@ impl Runtime {
         {
             // Closing the timer popup can reconnect capture after the reaction
             // has started. Keep its playback and sound identity in that case.
-            let capture_only = self.controls.active && controls.active;
+            let capture_only = (self.controls.active || self.dragging) && controls.active;
             self.controls = controls;
             if !controls.active {
                 self.pending_show = None;
@@ -1457,6 +1480,111 @@ impl Runtime {
             .flatten()
     }
 
+    fn exit_transition(
+        &self,
+        source: AnimationSource,
+        binding: Option<usize>,
+        force: bool,
+    ) -> Option<TransitionPlayback> {
+        // Direct reactions, timer signals, dragging and resets take precedence.
+        // TypingStopped is the continuation of a typing burst.
+        let typing_stop = binding.is_some_and(|i| {
+            matches!(
+                self.data.project.bindings[i].trigger,
+                Trigger::TypingStopped { .. }
+            )
+        });
+        if !self.visible
+            || !self.controls.active
+            || source == AnimationSource::Drag
+            || ((force || source == AnimationSource::OneShot) && !typing_stop)
+        {
+            return None;
+        }
+        let mut elapsed = self.now.saturating_sub(self.animation_started_at) as f64;
+        if let Some(path) = &self.transition {
+            if elapsed < path.duration_ms {
+                // Keep the pose in flight when a continuous destination changes.
+                return Some(TransitionPlayback {
+                    offset_ms: path.offset_ms + elapsed,
+                    duration_ms: path.duration_ms - elapsed,
+                    ..path.clone()
+                });
+            }
+            elapsed -= path.duration_ms;
+        }
+        if self.display_source == AnimationSource::Idle
+            || (self.display_source == AnimationSource::Drag && self.display_binding.is_none())
+        {
+            return None;
+        }
+        let config = self
+            .data
+            .character
+            .animations
+            .get(&self.display)?
+            .exit_transition
+            .as_ref()?;
+        let id = &config.animation;
+        let plan = &self.data.render_plan.animations;
+        let transition = plan.get(id)?;
+        if config.mode == ExitTransitionMode::Whole {
+            return Some(TransitionPlayback {
+                animation: id.clone(),
+                offset_ms: 0.0,
+                duration_ms: transition
+                    .frames
+                    .iter()
+                    .map(|frame| frame.duration_ms)
+                    .sum(),
+                facing_left: self.facing_left,
+            });
+        }
+        let outgoing = &plan[&self.display];
+        let duration: f64 = outgoing.frames.iter().map(|f| f.duration_ms).sum();
+        if outgoing.looping {
+            elapsed %= duration;
+        } else if elapsed >= duration {
+            // A completed one-shot holds its final pose, sometimes already neutral.
+            let last = outgoing.frames.last()?;
+            let neutral = transition.frames.last()?;
+            if last.image == neutral.image && last.region == neutral.region {
+                return None;
+            }
+        }
+        let clip = &self.data.character.animations[id];
+        let mut row = outgoing
+            .frames
+            .iter()
+            .take_while(|f| {
+                elapsed -= f.duration_ms;
+                elapsed >= 0.0
+            })
+            .count()
+            .min(outgoing.frames.len().saturating_sub(1));
+        let mut offset_ms = 0.0;
+        let mut duration_ms = 0.0;
+        for (&index, frame) in clip.frames.iter().zip(&transition.frames) {
+            if row == 0 {
+                duration_ms += frame.duration_ms;
+                if index == 0 {
+                    break;
+                }
+            } else {
+                offset_ms += frame.duration_ms;
+                if index == 0 {
+                    row -= 1;
+                }
+            }
+        }
+        (duration_ms > 0.0).then(|| TransitionPlayback {
+            animation: id.to_owned(),
+            offset_ms,
+            duration_ms,
+            facing_left: self.facing_left,
+        })
+    }
+
     fn sync_display(&mut self, force: bool) {
         let follow = self.display_follow_motion();
         let follow_priority = follow.as_ref().and(self.follow_config.priority);
@@ -1583,19 +1711,24 @@ impl Runtime {
         }
         let source_left =
             self.data.character.animations[animation].source_facing == Some(SourceFacing::Left);
-        self.facing_left =
+        let facing_left =
             mirror_override.unwrap_or(target_left.is_some_and(|left| left != source_left));
         if force
             || self.display != animation
             || self.display_source != source
             || self.display_binding != binding
         {
+            self.transition = self.exit_transition(source, binding, force);
             self.display = animation.into();
+            if let (Some(path), Some(shot)) = (&self.transition, &mut self.one_shot) {
+                shot.ends_at = shot.ends_at.saturating_add(path.duration_ms.ceil() as u64);
+            }
             self.display_source = source;
             self.display_binding = binding;
             self.animation_started_at = self.now;
             self.action_instance = self.action_instance.wrapping_add(1);
         }
+        self.facing_left = facing_left;
         if !self.idle_timers.is_empty() {
             // Direction-specific idle clips and fidgets belong to the same
             // idle stretch. A real action or movement starts a fresh stretch.
@@ -1649,6 +1782,7 @@ impl Runtime {
             action_instance_id: self.action_instance,
             animation: self.display.clone(),
             animation_elapsed_ms: self.now.saturating_sub(self.animation_started_at) as f64,
+            transition: self.transition.clone(),
             source: self.display_source,
             sound: self
                 .display_binding
@@ -1737,6 +1871,7 @@ pub fn typescript_declarations() -> String {
     use ts_rs::TS;
     let mut declarations: String = [
         CharacterState::decl(),
+        TransitionPlayback::decl(),
         RuntimeDiagnostics::decl(),
         AnimationSource::decl(),
         Controls::decl(),

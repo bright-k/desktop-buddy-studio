@@ -206,8 +206,15 @@ const api = async <T = any>(
   )) {
     character.resources ??= {};
     character.sounds ??= {};
-    for (const a of Object.values(character.animations) as Animation[])
+    for (const a of Object.values(character.animations) as Animation[]) {
       a.regions ??= [];
+      // Saved projects are normalized by the CLI. Drafts can still use the old key.
+      const draft = a as Animation & { typingTransition?: Animation["exitTransition"] };
+      if (draft.typingTransition) {
+        draft.exitTransition ??= draft.typingTransition;
+        delete draft.typingTransition;
+      }
+    }
   }
   return value;
 };
@@ -347,6 +354,9 @@ async function flushDraft() {
   return task;
 }
 function validationHint(message: string) {
+  if (message.includes(".exitTransition"))
+    return message.split("\n").find(line => line.includes(".exitTransition"))?.split(/\[INVALID_(?:PROJECT|TRANSITION)\] /).at(-1)
+      ?? "전환 동작의 반복 여부와 재생 구간을 확인하세요.";
   if (message.includes("unsupported by the selected layout"))
     return "키 배열과 키워드를 확인하세요. 한글은 한글 두벌식을 선택하고, 영문 QWERTY에는 영문자·숫자·공백을 쓰세요. 특수문자는 두 배열 모두 지원하지 않습니다.";
   if (message.includes("duplicate compiled key sequence"))
@@ -613,9 +623,43 @@ function usedByIdle(name: string) {
     || [...(doc!.project.idleGroups ?? []), ...(idleGroupDraft ? [idleGroupDraft] : [])].some(group =>
       group.animation === name || Object.values(group.directions ?? {}).some(pose => pose.animation === name));
 }
+function transitionSources(name: string) {
+  return clips().filter(id => doc!.character.animations[id].exitTransition?.animation === name);
+}
+function exitTransitionEditor(name: string) {
+  const animations = doc!.character.animations;
+  if (!animations[name]) return "";
+  const config = animations[name].exitTransition;
+  const current = config?.animation ?? "";
+  const candidates = clips().filter(id => id !== name && !animations[id].loop);
+  const invalid = current && !candidates.includes(current);
+  const hint = config?.mode === "perFrame"
+    ? "각 원본 프레임에 대응하는 구간을 순서대로 넣고, 각 구간은 0번 프레임으로 끝내세요. 구간당 최대 500ms입니다."
+    : "다음 동작으로 넘어가기 전에 최대 500ms 길이의 비반복 동작을 한 번 재생합니다.";
+  return `<div class="form-grid"><label class="field"><span>종료 시 전환 동작 · ${esc(name)}</span>
+    <select data-exit-transition="${esc(name)}">${option("", "없음 · 바로 전환", current)}
+    ${invalid ? option(current, current + " · 연결 확인 필요", current) : ""}
+    ${candidates.map(id => option(id, id, current)).join("")}</select></label>
+    ${config ? `<label class="field"><span>전환 재생 방식</span><select data-transition-mode="${esc(name)}">
+      ${option("whole", "동작 전체 재생", config.mode)}${option("perFrame", "프레임별 구간 재생", config.mode)}
+    </select></label>` : ""}</div>
+    <p class="hint">${hint} ${config && !invalid ? `<button class="text-button" data-action="reference-clip" data-id="${esc(current)}">전환 동작 편집 →</button>` : ""}</p>`;
+}
+function eventTransitions(effect: Exclude<Effect, { type: "faceCursor" }>) {
+  const names = effect.type === "playAnimation" ? motionClips(effect) : [effect.animation ?? ""];
+  const fields = names.map(exitTransitionEditor).join("");
+  return fields ? fields + '<p class="hint">같은 동작을 사용하는 이벤트는 전환 설정을 공유합니다. 새 클릭이나 드래그가 시작되면 즉시 반응합니다.</p>' : "";
+}
 function animationReferences(name: string) {
   const used = doc!.project.bindings.map((b, i) => ({ b, i })).filter(({ b }) => usesAnimation(b.effect, name));
-  return `<div class="usage-links"><span>연결 이벤트 ${used.length}</span>${used.map(({ b, i }) => `<button class="chip" data-action="reference-binding" data-id="${i}">${esc(b.id)} →</button>`).join("") || "<small>아직 연결된 이벤트가 없습니다.</small>"}${usedByIdle(name) ? '<button class="chip" data-action="tab" data-id="idle">대기 상태 →</button>' : ""}${doc!.project.cursorFollow?.bands.some(band => band.animation === name) ? '<button class="chip" data-action="tab" data-id="follow">마우스 따라오기 →</button>' : ""}</div>`;
+  const sources = transitionSources(name);
+  const editor = doc!.character.animations[name].exitTransition || used.some(({ b }) => b.effect.type !== "faceCursor")
+    || doc!.project.cursorFollow?.bands.some(band => band.animation === name)
+    ? `<div class="card">${exitTransitionEditor(name)}</div>` : "";
+  const links = sources.length ? `<div class="usage-links"><span>전환 동작으로 사용 중</span>${sources.map(id =>
+    `<button class="chip" data-action="reference-clip" data-id="${esc(id)}">${esc(id)} →</button>`).join("")}</div>` : "";
+  if (sources.length && !used.length) return editor + links;
+  return editor + links + `<div class="usage-links"><span>연결 이벤트 ${used.length}</span>${used.map(({ b, i }) => `<button class="chip" data-action="reference-binding" data-id="${i}">${esc(b.id)} →</button>`).join("") || "<small>아직 연결된 이벤트가 없습니다.</small>"}${usedByIdle(name) ? '<button class="chip" data-action="tab" data-id="idle">대기 상태 →</button>' : ""}${doc!.project.cursorFollow?.bands.some(band => band.animation === name) ? '<button class="chip" data-action="tab" data-id="follow">마우스 따라오기 →</button>' : ""}</div>`;
 }
 const isAudio = (filename: string) => /\.(mp3|wav)$/i.test(filename);
 const isImage = (filename: string) => /\.(png|jpe?g|gif|webp|bmp)$/i.test(filename);
@@ -1074,8 +1118,8 @@ function typingStoppedFields(path: string) {
     ${field("최소 입력 구간 (초)", `${path}.minTypingSeconds`, "number", 'min="2" max="60" step="1"')}
     ${field("최소 키 입력 수", `${path}.minKeys`, "number", 'min="2" max="100" step="1"')}
     ${field("멈춤 판정 (ms)", `${path}.pauseMs`, "number", 'min="500" max="5000" step="1"')}
-    ${field("최소 재반응 간격 (초)", `${path}.minIntervalSeconds`, "number", 'min="10" max="600" step="1"')}
-  </div><p class="hint">최소 입력 구간과 키 수를 모두 채운 뒤, 지정한 시간만큼 타이핑이 끊기면 반응합니다. 키보드 감지가 필요하며 프로젝트당 하나를 설정할 수 있습니다.</p>`;
+    ${field("최소 재반응 간격 (초)", `${path}.minIntervalSeconds`, "number", 'min="0" max="600" step="1"')}
+  </div><p class="hint">최소 입력 구간과 키 수를 모두 채운 뒤, 지정한 시간만큼 타이핑이 끊기면 반응합니다. 최소 재반응 간격을 0초로 설정하면 간격 제한만 해제됩니다. 키보드 감지가 필요하며 프로젝트당 하나를 설정할 수 있습니다.</p>`;
 }
 
 function typingRepeatFits(trigger: TypingStoppedTrigger) {
@@ -1089,7 +1133,7 @@ function testInputSelector(trigger: Binding["trigger"] | undefined) {
     const fits = typingRepeatFits(trigger);
     return `<label class="field"><span>테스트 상황</span><select id="test-variant">${typingTestLabels.map((label, index) =>
       `<option value="${index}" ${index === 3 && !fits ? "disabled" : ""}>${label}</option>`,
-    ).join("")}</select></label>${fits ? "" : '<p class="hint">현재 설정에서는 두 번째 입력 구간을 채우는 동안 재반응 간격이 지납니다.</p>'}`;
+    ).join("")}</select></label>${fits || trigger.minIntervalSeconds === 0 ? "" : '<p class="hint">현재 설정에서는 두 번째 입력 구간을 채우는 동안 재반응 간격이 지납니다.</p>'}`;
   }
   const choices = inputChoices(trigger);
   return choices.length > 1 ? `<label class="field"><span>${trigger.type === "timerCompleted" || trigger.type === "timerStarted" ? "테스트할 단계" : "테스트할 입력"}</span><select id="test-variant">${choices.map((label, index) => option(String(index), label || `입력 ${index + 1}`, "0")).join("")}</select></label>` : "";
@@ -1249,7 +1293,7 @@ function bindingEditor(b: Binding) {
     ? `<label class="field"><span>최소 누르기 시간 (초)</span><input id="buddy-hold-seconds" type="number" min="${buddyHoldMs.min / 1000}" max="${buddyHoldMs.max / 1000}" step="0.001" value="${b.trigger.holdMs / 1000}"></label><p class="hint">버디 위에서 기본 버튼을 제자리에서 길게 누르고 놓으면 반응합니다.</p>` : "";
   return `<div class="card"><div class="card-heading"><h3>이벤트 편집</h3><div class="row-actions"><button class="small" data-action="reorder-binding" data-id="-1" ${selectedBinding === 0 ? "disabled" : ""}>↑ 위로</button><button class="small" data-action="reorder-binding" data-id="1" ${selectedBinding === doc!.project.bindings.length - 1 ? "disabled" : ""}>↓ 아래로</button><button class="text-button danger" data-action="remove-binding">삭제</button></div></div><div class="form-grid">${field("이벤트 ID", `${p}.id`)}<label class="field"><span>발생 조건</span><select id="trigger-type">${group("입력과 버디 조작", false)}${group("자동 반응", true)}</select></label></div>${idleDuration}${typingFields}${timerFields}${holdFields}${"code" in b.trigger ? keyboardTriggerEditor(b.trigger, `${p}.trigger`) : ""}${t.type === "typingRate" ? `<div class="form-grid">${field("최소 입력 속도 (키/초)", `${p}.trigger.minKps`, "number", 'min="0.5" max="1000" step="any"')}<label class="field"><span>최대 입력 속도 (비우면 제한 없음)</span><input id="max-kps" type="number" min="0.5" max="1000" step="any" value="${t.maxKps ?? ""}"></label></div><p class="hint">최소값 이상, 최대값 미만에 적용합니다. 속도 구간은 서로 겹칠 수 없습니다.</p>` : ""}${b.trigger.type === "keySequence" ? keywordTriggerEditor(b.trigger, `${p}.trigger`) : ""}${pointer ? pointerTriggerEditor(pointer) : ""}${t.type === "whileKeyDown" ? `<label class="field"><span>동작 종류</span><select id="held-effect">${option("sustainAnimation", "키를 누르는 동안 애니메이션", e.type)}${option("move", "키를 누르는 동안 이동", e.type)}</select></label>` : ""}${
     b.effect.type !== "faceCursor"
-      ? bindingAnimationEditor(b.effect, p)
+      ? bindingAnimationEditor(b.effect, p) + eventTransitions(b.effect)
       : ""
   }${reactionSettings(b, p)}${e.type === "move" ? `<div class="form-grid">${field("X 방향 (-1~1)", `${p}.effect.x`, "number", 'min="-1" max="1" step="0.1"')}${field("Y 방향 (-1~1)", `${p}.effect.y`, "number", 'min="-1" max="1" step="0.1"')}${field("이동 속도 (DIP/초)", `${p}.effect.speedDipPerSecond`, "number", 'min="1" max="1000"')}</div>` : ""}</div>`;
 }
@@ -1985,7 +2029,9 @@ async function testBinding(index: number, variant: number, request: number) {
     const duration = effect.durationMs ?? Math.max(...motionClips(effect).map(name =>
       saved!.renderPlan.animations[name]?.frames.reduce((sum, frame) => sum + frame.durationMs, 0) ?? 0
     ));
-    previewTail = Math.max(previewTail, Math.min(13000, 250 + Math.ceil(duration)));
+    const entryAllowance = b.trigger.type === "typingStopped" ? 500 : 0;
+    const exitAllowance = motionClips(effect).some(name => saved!.character.animations[name]?.exitTransition) ? 500 : 0;
+    previewTail = Math.max(previewTail, Math.min(13000, 250 + entryAllowance + exitAllowance + Math.ceil(duration)));
   }
   if (b.effect.type === "move" && !doc!.project.defaults.movementEnabled)
     throw new Error("프로젝트 탭에서 키를 누른 채 이동을 먼저 켜세요.");
@@ -2532,6 +2578,8 @@ async function performAction(name: string, id?: string) {
       break;
     }
     case "remove-clip":
+      if (transitionSources(selectedClip).length)
+        throw new Error(`${transitionSources(selectedClip).join(", ")} 동작의 전환 설정을 먼저 해제하세요.`);
       if (usedByIdle(selectedClip))
         throw new Error("이 동작을 사용하는 대기 상태를 먼저 수정하세요.");
       if (doc!.project.cursorFollow?.bands.some((band) => band.animation === selectedClip))
@@ -3202,6 +3250,20 @@ app.addEventListener("input", (event) => {
 });
 app.addEventListener("change", (event) => {
   const input = event.target as HTMLInputElement;
+  const source = input.dataset.exitTransition ?? input.dataset.transitionMode;
+  if (source) {
+    const clip = doc?.character.animations[source];
+    if (!clip || doc?.meta.archived) return;
+    if (input.dataset.exitTransition) {
+      if (!input.value) delete clip.exitTransition;
+      else clip.exitTransition = { animation: input.value, mode: clip.exitTransition?.mode ?? "whole" };
+    } else if (clip.exitTransition && (input.value === "whole" || input.value === "perFrame")) {
+      clip.exitTransition.mode = input.value;
+    }
+    markDirty();
+    layout();
+    return;
+  }
   if (input.dataset.timerPhase !== undefined) {
     const trigger = doc?.project.bindings[selectedBinding]?.trigger;
     const phase = input.dataset.timerPhase as TimerPhase;
@@ -3264,7 +3326,7 @@ app.addEventListener("change", (event) => {
     setTimerEnabled(input.checked);
     return;
   }
-  if (input.dataset.path?.endsWith(".effect.animation") && app.querySelector('[data-action="add-motion"]:disabled')) {
+  if (input.dataset.path?.endsWith(".effect.animation")) {
     layout();
   }
   if (input.id === "motion-mode" || input.dataset.motionIndex !== undefined) {

@@ -344,18 +344,22 @@ export class CharacterRenderer {
       this.paintFailed = true;
       return;
     }
-    const name = this.plan.animations[this.state.animation] ? this.state.animation : "idle";
+    const elapsed = this.state.animationElapsedMs + Math.max(0, time - this.receivedAt);
+    const path = this.state.transition;
+    const returning = path && elapsed < path.durationMs;
+    const target = this.plan.animations[this.state.animation] ? this.state.animation : "idle";
+    const name = returning ? path.animation : target;
+    const facingLeft = returning ? path.facingLeft : this.state.facingLeft;
     const animation = this.plan.animations[name];
     if (!animation?.frames.length) {
       this.drawError();
       return;
     }
-    const elapsed =
-      this.state.animationElapsedMs + Math.max(0, time - this.receivedAt);
+    const clipTime = returning ? path.offsetMs + elapsed : elapsed - (path?.durationMs ?? 0);
     const { duration, width, height } = this.extents.get(animation)!;
     let position = animation.looping
-      ? elapsed % duration
-      : Math.min(elapsed, duration - 0.001);
+      ? clipTime % duration
+      : Math.min(clipTime, duration - 0.001);
     let index = 0;
     while (
       index < animation.frames.length - 1 &&
@@ -370,12 +374,21 @@ export class CharacterRenderer {
     this.prepareImage(asset, now, protectedAssets);
     // Decode only the current clip's nearby frames, rather than opening every
     // image in the project when the Player starts or Studio changes tabs.
+    let ahead = frame.durationMs - position;
     for (let offset = 1; offset <= 3 && offset < animation.frames.length; offset++) {
+      if (returning && elapsed + ahead >= path.durationMs) break;
       const next = animation.frames[index + offset]
         ?? (animation.looping ? animation.frames[(index + offset) % animation.frames.length] : undefined);
-      if (next) this.prepareImage(this.images.get(next.image), now, protectedAssets);
+      if (next) {
+        this.prepareImage(this.images.get(next.image), now, protectedAssets);
+        ahead += next.durationMs;
+      }
     }
-    const nextFrame = (animation.looping && animation.frames.length > 1)
+    if (returning) {
+      const first = this.plan.animations[target]?.frames[0];
+      if (first) this.prepareImage(this.images.get(first.image), now, protectedAssets);
+    }
+    const nextFrame = returning || (animation.looping && animation.frames.length > 1)
       || index < animation.frames.length - 1
       ? Math.max(1, frame.durationMs - position)
       : Infinity;
@@ -388,7 +401,7 @@ export class CharacterRenderer {
       if (Number.isFinite(delay)) this.schedule(delay);
       return;
     }
-    const signature = `${this.state.epoch}:${this.state.actionInstanceId}:${this.state.animation}:${index}:${this.state.facingLeft}:${this.canvas.width}:${this.canvas.height}`;
+    const signature = `${this.state.epoch}:${this.state.actionInstanceId}:${name}:${index}:${facingLeft}:${this.canvas.width}:${this.canvas.height}`;
     if (
       signature !== this.lastSignature &&
       time - this.lastPaint >= 1000 / 30
@@ -409,7 +422,7 @@ export class CharacterRenderer {
         this.context.setTransform(1, 0, 0, 1, 0, 0);
         this.context.clearRect(0, 0, this.canvas.width, this.canvas.height);
         this.context.imageSmoothingEnabled = false;
-        if (this.state.facingLeft)
+        if (facingLeft)
           this.context.setTransform(-1, 0, 0, 1, this.canvas.width, 0);
         this.context.drawImage(
           image,

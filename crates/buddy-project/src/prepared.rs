@@ -8,7 +8,7 @@ use std::{
 };
 
 // Change this version when the frame or footprint preparation rules change.
-const FORMAT: u32 = 1;
+const FORMAT: u32 = 3;
 const MIB: u64 = 1024 * 1024;
 const MAX_INDEX: u64 = 8 * MIB;
 const MAX_FRAMES: u64 = crate::DECODED_LIMIT + 32 * MIB;
